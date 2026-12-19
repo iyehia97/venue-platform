@@ -23,6 +23,8 @@ create table if not exists auth.users (
   email_confirmed_at timestamptz,
   raw_app_meta_data jsonb default '{}'::jsonb,
   raw_user_meta_data jsonb default '{}'::jsonb,
+  confirmation_token text, recovery_token text, email_change_token_new text, email_change text,
+  email_change_token_current text, phone_change text, phone_change_token text, reauthentication_token text,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
 );
