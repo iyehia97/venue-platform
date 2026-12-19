@@ -24,7 +24,7 @@ export default function SignIn() {
     }
     setLoading(true);
     try {
-      await signIn(email, password);
+      await signIn(email.trim().toLowerCase(), password);
       router.back();
     } catch (e) {
       const msg = (e as { message?: string }).message ?? '';
@@ -37,7 +37,7 @@ export default function SignIn() {
   return (
     <Screen edges={[]}>
       <Text variant="title">{t('auth.welcome')}</Text>
-      <Input label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+      <Input label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
       <Input label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />
       {error ? <Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text> : null}
       <Button title={t('common.signIn')} loading={loading} onPress={() => void submit()} />
