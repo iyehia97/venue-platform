@@ -1,0 +1,67 @@
+# Test Cases
+
+Automated: `pnpm test:db` (database), `pnpm test` (shared unit tests).
+✅ automated and passing · ⏳ planned (needs app UI / E2E)
+
+## Database / business rules (supabase/tests)
+
+| Area | Case | Status |
+|---|---|---|
+| Public access | Anon sees only published venues; draft/suspended hidden | ✅ |
+| Public access | Anon cannot read merchants/reservations or create reservations | ✅ |
+| Search | Category, cuisine text, family-friendly filters; price sort | ✅ |
+| Availability | Future slots available | ✅ |
+| Creation | New request is pending, reference format, history, notification | ✅ |
+| Duplicate | Same idempotency key returns same request, no new row | ✅ |
+| Duplicate | Second request same slot rejected | ✅ |
+| Invalid date | Past date, beyond advance window | ✅ |
+| Unavailable slot | Outside rules, off-boundary time, blocked date | ✅ |
+| Invalid guests | 0 and above max | ✅ |
+| Policy | Acknowledgement required | ✅ |
+| Seating | Unsupported seating rejected | ✅ |
+| Direct writes | Customer cannot insert/update reservations or own status | ✅ |
+| Self-approval | Customer cannot approve own reservation | ✅ |
+| Cross-merchant | Other merchant cannot see/approve/edit | ✅ |
+| Branch access | Staff cannot see/approve unassigned branch; cannot edit venue | ✅ |
+| Approval | Staff approves; cannot approve twice; history actor; audit | ✅ |
+| Capacity | Approval beyond capacity blocked; full slot blocks new request | ✅ |
+| Concurrency | 3 parallel approvals, capacity for 2 → exactly 2 approved | ✅ |
+| Rejection | Reason required; terminal | ✅ |
+| Customer cancel | Pending ok; twice blocked; late approved blocked | ✅ |
+| Merchant cancel | Reason required; customer notified | ✅ |
+| Check-in/complete | Order enforced; no-show only after grace | ✅ |
+| Reviews | Only completed, own, once; rating cache updated | ✅ |
+| Modification | Pending not modifiable; original kept; one open; approve/reject; notifications | ✅ |
+| Expiry | Job expires due pending requests | ✅ |
+| Reminders | Sent once | ✅ |
+| Rate limit | Hourly limit enforced | ✅ |
+| Roles | Merchant cannot suspend/feature; non-admin cannot approve merchants; staff cannot manage team; cross-merchant staff assignment blocked | ✅ |
+| Admin | Approves merchant (audited), sees all reservations, suspends venue | ✅ |
+| Favorites | Own only, private | ✅ |
+
+## Shared package
+
+| Case | Status |
+|---|---|
+| Transition map mirrors server; terminal statuses; pending never confirmed | ✅ |
+| Customer/merchant action availability by time and policy | ✅ |
+| Reservation tab grouping | ✅ |
+| Arabic dictionary complete; interpolation; fallback | ✅ |
+| Color contrast AA for text pairs | ✅ |
+| Venue-timezone dates, money, distance | ✅ |
+| Reservation form validation and RPC mapping | ✅ |
+| Server error code mapping incl. network | ✅ |
+
+## App-level (planned)
+
+| Case | Status |
+|---|---|
+| Registration, login, forgot password, verification | ⏳ |
+| Guest can browse, must sign in to reserve | ⏳ |
+| Search + filters + sort in Explore | ⏳ |
+| Venue details shows only configured policies/facilities | ⏳ |
+| Booking flow end-to-end incl. network failure + retry (idempotent) | ⏳ |
+| Empty states, skeletons, error states | ⏳ |
+| RTL layout in Arabic | ⏳ |
+| Merchant dashboard reservation actions | ⏳ |
+| Admin merchant approval | ⏳ |
