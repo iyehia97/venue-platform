@@ -11,12 +11,19 @@
 - [x] Customer app (Expo SDK 58) screens: onboarding, auth (sign in/up, reset, verify), home, explore (search, filters, sort, list/map), venue details (gallery, about, menu, reviews, policies), booking flow, my reservations, reservation details (cancel, modify, review), favorites, notifications, profile, profile edit; typecheck + lint clean
 - [x] One-file SQL setup for a hosted development project
 
+- [x] Hosted Supabase dev project set up; reservation lifecycle smoke test passes (scripts/smoke-hosted.mjs, 10 checks)
+- [x] Merchant dashboard: overview, reservations (list + week calendar, search/filters, approve/reject/cancel with reason, check-in, complete, no-show, modification decisions, history), venues (details, facilities, gallery, create), availability (policy, opening hours, slots, blocked dates/special hours), menus, team, reports with formulas, merchant application
+- [x] Admin dashboard: overview, merchant approval/suspension, venues (suspend/feature), users (suspend), reservations monitor, reviews/reports moderation, categories, platform settings, audit log
+- [x] Browser E2E of dashboards against the hosted project (scripts/e2e-web.mjs, 25 checks)
+- [x] Mobile app Android bundle builds (expo export)
+
 ## In progress
-- [ ] Apply setup SQL on the Supabase project and test the app against it (waiting for owner to run the SQL)
+- [ ] Run the mobile app on a device (Expo Go) and fix UI issues
 
 ## Pending
-- [ ] Web dashboards (Next.js): merchant area
-- [ ] Web dashboards: admin area
+- [ ] Photo upload to Supabase Storage from the dashboard (URLs only for now)
+- [ ] Arabic UI for the dashboards (English only for now)
+- [ ] Review reporting from the mobile app (DB ready)
 - [ ] Privacy policy and support URLs/email (placeholders in Profile)
 - [ ] Push notification registration in the app
 - [ ] Generate Supabase types and replace hand-written types

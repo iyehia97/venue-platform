@@ -63,5 +63,10 @@ Automated: `pnpm test:db` (database), `pnpm test` (shared unit tests).
 | Booking flow end-to-end incl. network failure + retry (idempotent) | ⏳ |
 | Empty states, skeletons, error states | ⏳ |
 | RTL layout in Arabic | ⏳ |
-| Merchant dashboard reservation actions | ⏳ |
-| Admin merchant approval | ⏳ |
+| Merchant dashboard: approve and cancel with reason in browser | ✅ (e2e-web) |
+| Staff sees only assigned venue; no team menu | ✅ (e2e-web) |
+| Other merchant cannot open a reservation page | ✅ (e2e-web) |
+| All merchant and admin pages render for the right roles | ✅ (e2e-web) |
+| Customer redirected away from admin | ✅ (e2e-web) |
+| Admin merchant approval in browser | ⏳ |
+| Hosted lifecycle: create, idempotent retry, cross-merchant block, staff approve, notification, cancel | ✅ (smoke-hosted) |

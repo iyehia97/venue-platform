@@ -68,7 +68,15 @@ supabase db push                # apply migrations
 
 ```bash
 pnpm --filter mobile start      # Expo (scan QR with Expo Go, or press i / a)
-pnpm --filter web dev           # dashboards at http://localhost:3000
+pnpm --filter web dev           # dashboards at http://localhost:3000 (needs apps/web/.env.local)
+```
+
+### End-to-end checks against a hosted dev project
+
+```bash
+SUPABASE_URL=... SUPABASE_ANON_KEY=... node scripts/smoke-hosted.mjs   # DB lifecycle via the public API
+# dashboards in a real browser (needs playwright-core + Chrome, and the web app running)
+SUPABASE_URL=... SUPABASE_ANON_KEY=... PLAYWRIGHT_DIR=/path/with/playwright-core/ node scripts/e2e-web.mjs
 ```
 
 ## Demo accounts (local only)
