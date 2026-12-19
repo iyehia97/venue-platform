@@ -43,7 +43,7 @@ export default async function VenuesPage({ searchParams }: { searchParams: Promi
       {errorText(sp.error) ? <p className="error" role="alert">{errorText(sp.error)}</p> : null}
       {b.status === 'suspended' ? <p className="notice">This venue is suspended by the platform. Contact support.</p> : null}
 
-      <form action={saveBranch} className="card stack" encType="multipart/form-data">
+      <form action={saveBranch} className="card stack">
         <input type="hidden" name="id" value={b.id} />
         <h2>Details</h2>
         <div className="grid">
