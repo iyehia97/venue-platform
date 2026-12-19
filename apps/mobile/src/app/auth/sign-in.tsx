@@ -1,7 +1,7 @@
 import { errorMessage, signInSchema, spacing } from '@venue/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Button, Input, Screen, Text } from '@/components/ui';
 import { useAuth } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
@@ -35,13 +35,18 @@ export default function SignIn() {
   };
 
   return (
-    <Screen edges={[]}>
-      <Text variant="title">{t('auth.welcome')}</Text>
-      <Input label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
-      <Input label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />
+    <Screen edges={[]} contentStyle={{ paddingTop: 28, gap: 18 }}>
+      <View style={{ gap: 6, marginBottom: 8 }}>
+        <Text variant="display">{t('auth.welcome')}</Text>
+        <Text muted>{t('app.tagline')}</Text>
+      </View>
+      <Input icon="mail-outline" label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
+      <Input icon="lock-closed-outline" label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="password" />
       {error ? <Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text> : null}
+      <Pressable accessibilityRole="link" onPress={() => router.push('/auth/forgot-password')} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
+        <Text variant="caption" style={{ fontWeight: '700' }}>{t('auth.forgotPassword')}</Text>
+      </Pressable>
       <Button title={t('common.signIn')} loading={loading} onPress={() => void submit()} />
-      <Button title={t('auth.forgotPassword')} variant="ghost" onPress={() => router.push('/auth/forgot-password')} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.xs }}>
         <Text muted>{t('auth.noAccount')}</Text>
         <Button title={t('auth.createAccount')} variant="ghost" onPress={() => router.replace('/auth/sign-up')} />

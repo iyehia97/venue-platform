@@ -1,31 +1,71 @@
 import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
 import { Tabs } from 'expo-router/tabs';
+import { Platform, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { tap } from '@/lib/haptics';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
+import { elevation } from '@/theme';
+import { fontFamilyFor } from '@/theme/fonts';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
-const icon = (name: IconName) =>
-  function TabIcon({ color, size }: { color: unknown; size: number }) {
-    return <Ionicons name={name} color={color as string} size={size} />;
+const icon = (name: string) =>
+  function TabIcon({ color, focused }: { color: unknown; focused: boolean; size: number }) {
+    return (
+      <View style={styles.iconWrap}>
+        <Ionicons name={(focused ? name : `${name}-outline`) as IconName} color={color as string} size={23} />
+      </View>
+    );
   };
 
 export default function TabsLayout() {
-  const { t } = useI18n();
-  const { colors } = useTheme();
+  const { t, locale } = useI18n();
+  const { colors, dark } = useTheme();
+  const insets = useSafeAreaInsets();
+  const bottom = Math.max(insets.bottom, 12);
   return (
     <Tabs
+      screenListeners={{ tabPress: () => tap() }}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.background, borderTopColor: colors.border },
+        tabBarLabelStyle: { fontFamily: fontFamilyFor(locale, '600'), fontSize: 10.5, marginTop: 2 },
+        tabBarStyle: [
+          styles.bar,
+          { bottom, borderColor: colors.border, backgroundColor: Platform.OS === 'ios' ? 'transparent' : colors.tabBar },
+          !dark && elevation.floating,
+        ],
+        tabBarItemStyle: styles.item,
+        tabBarBackground: () =>
+          Platform.OS === 'ios' ? (
+            <BlurView tint={dark ? 'dark' : 'light'} intensity={80} style={[StyleSheet.absoluteFill, styles.blur, { backgroundColor: colors.tabBar }]} />
+          ) : null,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t('tabs.home'), tabBarIcon: icon('home-outline') }} />
-      <Tabs.Screen name="explore" options={{ title: t('tabs.explore'), tabBarIcon: icon('search-outline') }} />
-      <Tabs.Screen name="reservations" options={{ title: t('tabs.reservations'), tabBarIcon: icon('calendar-outline') }} />
-      <Tabs.Screen name="favorites" options={{ title: t('tabs.favorites'), tabBarIcon: icon('heart-outline') }} />
-      <Tabs.Screen name="profile" options={{ title: t('tabs.profile'), tabBarIcon: icon('person-outline') }} />
+      <Tabs.Screen name="index" options={{ title: t('tabs.home'), tabBarIcon: icon('home') }} />
+      <Tabs.Screen name="explore" options={{ title: t('tabs.explore'), tabBarIcon: icon('compass') }} />
+      <Tabs.Screen name="reservations" options={{ title: t('tabs.reservations'), tabBarIcon: icon('calendar') }} />
+      <Tabs.Screen name="favorites" options={{ title: t('tabs.favorites'), tabBarIcon: icon('heart') }} />
+      <Tabs.Screen name="profile" options={{ title: t('tabs.profile'), tabBarIcon: icon('person') }} />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  bar: {
+    position: 'absolute',
+    marginHorizontal: 16,
+    height: 66,
+    paddingBottom: 0,
+    paddingTop: 0,
+    borderRadius: 33,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: Platform.OS === 'ios' ? 'hidden' : 'visible',
+  },
+  blur: { borderRadius: 33, overflow: 'hidden' },
+  item: { paddingVertical: 8 },
+  iconWrap: { alignItems: 'center', justifyContent: 'center' },
+});

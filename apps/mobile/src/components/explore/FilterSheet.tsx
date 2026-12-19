@@ -1,8 +1,9 @@
-import { addDays, formatDate, localized, spacing, todayInTimezone, type Amenity, type Category } from '@venue/shared';
+import { addDays, formatDate, localized, todayInTimezone, type Amenity, type Category } from '@venue/shared';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { VenueSearchParams } from '@/api/venues';
-import { Button, Chip, Text } from '@/components/ui';
+import { Button, Chip, IconButton, Text } from '@/components/ui';
+import { categoryIcon } from '@/lib/categoryIcon';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 
@@ -31,12 +32,15 @@ export function FilterSheet({ visible, value, onChange, onClose, categories, ame
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <Text variant="title">{t('explore.filters')}</Text>
+        <View style={[styles.header, { borderBottomColor: colors.divider }]}>
+          <Text variant="heading" style={{ flex: 1 }}>{t('explore.filters')}</Text>
+          <IconButton icon="close" label={t('common.close')} onPress={onClose} size={36} />
+        </View>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
 
           <Section title={t('explore.filterCategory')}>
             {categories.map((c) => (
-              <Chip key={c.id} label={localized(c as unknown as Record<string, unknown>, 'name', locale)}
+              <Chip key={c.id} size="lg" icon={categoryIcon(c.slug)} label={localized(c as unknown as Record<string, unknown>, 'name', locale)}
                 selected={value.categorySlug === c.slug}
                 onPress={() => set({ categorySlug: value.categorySlug === c.slug ? undefined : c.slug })} />
             ))}
@@ -44,13 +48,13 @@ export function FilterSheet({ visible, value, onChange, onClose, categories, ame
 
           <Section title={t('explore.filterPrice')}>
             {[1, 2, 3, 4].map((p) => (
-              <Chip key={p} label={'$'.repeat(p)} selected={value.priceLevels?.includes(p)} onPress={() => set({ priceLevels: toggle(value.priceLevels, p) })} />
+              <Chip key={p} size="lg" label={'$'.repeat(p)} selected={value.priceLevels?.includes(p)} onPress={() => set({ priceLevels: toggle(value.priceLevels, p) })} />
             ))}
           </Section>
 
           <Section title={t('explore.filterRating')}>
             {[3, 4, 4.5].map((r) => (
-              <Chip key={r} label={`${r}+ ★`} selected={value.minRating === r} onPress={() => set({ minRating: value.minRating === r ? undefined : r })} />
+              <Chip key={r} size="lg" icon="star" label={`${r}+`} selected={value.minRating === r} onPress={() => set({ minRating: value.minRating === r ? undefined : r })} />
             ))}
           </Section>
 
@@ -87,8 +91,8 @@ export function FilterSheet({ visible, value, onChange, onClose, categories, ame
           ) : null}
         </ScrollView>
         <View style={[styles.footer, { borderTopColor: colors.border }]}>
-          <Button title={t('explore.clearFilters')} variant="secondary" onPress={() => onChange({})} style={{ flex: 1 }} />
-          <Button title={t('explore.applyFilters')} onPress={onClose} style={{ flex: 1 }} />
+          <Button title={t('explore.clearFilters')} variant="ghost" onPress={() => onChange({})} />
+          <Button title={t('explore.applyFilters')} variant="primary" onPress={onClose} style={{ flex: 1 }} />
         </View>
       </SafeAreaView>
     </Modal>
@@ -97,15 +101,16 @@ export function FilterSheet({ visible, value, onChange, onClose, categories, ame
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <View style={{ gap: spacing.sm }}>
-      <Text variant="heading">{title}</Text>
+    <View style={{ gap: 12 }}>
+      <Text variant="subheading" style={{ fontWeight: '700' }}>{title}</Text>
       <View style={styles.wrap}>{children}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, gap: spacing.xl },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  footer: { flexDirection: 'row', gap: spacing.md, padding: spacing.lg, borderTopWidth: StyleSheet.hairlineWidth },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  content: { padding: 20, gap: 28 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  footer: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8, borderTopWidth: StyleSheet.hairlineWidth },
 });

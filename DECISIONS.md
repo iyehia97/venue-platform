@@ -35,3 +35,4 @@ Defaults below are implemented and easy to change (most are per-venue settings).
 | B12 | Launch market | Egypt, EGP, Africa/Cairo, Arabic + English |
 | B13 | Late-night slots | Slots cannot cross midnight in v1 |
 | B14 | Product name | Working name "Venue" until a brand name is chosen |
+| B15 | Customer app visual identity | Owner asked to drop the navy/gold direction for the app and go modern: neutral base + single ember accent (#D63E1F light / #FF6B4A dark), follows phone light/dark. Tokens live in `apps/mobile/src/theme` |

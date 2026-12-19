@@ -58,6 +58,12 @@ export const en = {
     topRated: 'Top rated',
     popular: 'Popular now',
     recentlyViewed: 'Recently viewed',
+    greetingMorning: 'Good morning',
+    greetingAfternoon: 'Good afternoon',
+    greetingEvening: 'Good evening',
+    heroTitle: 'Where are we going tonight?',
+    featuredHint: 'Hand-picked places worth the trip',
+    guest: 'there',
   },
   explore: {
     title: 'Explore',
@@ -114,6 +120,9 @@ export const en = {
     notAcceptingReservations: 'This venue is not taking reservations right now.',
     favoriteAdded: 'Saved to favorites',
     favoriteRemoved: 'Removed from favorites',
+    reviewsCount: '{{count}} reviews',
+    perPerson: 'per person',
+    gallery: '{{index}} of {{count}}',
   },
   booking: {
     title: 'Request a table',
@@ -136,6 +145,9 @@ export const en = {
     notConfirmedYet: 'Not confirmed yet',
     reference: 'Reference',
     viewReservation: 'View request',
+    partyHint: 'Party of {{min}} to {{max}}',
+    whenTitle: 'When are you coming?',
+    detailsTitle: 'A few details',
   },
   reservations: {
     title: 'My reservations',
@@ -154,6 +166,7 @@ export const en = {
     review: 'Rate your visit',
     contactVenue: 'Too late to cancel online. Please call the venue.',
     history: 'Status history',
+    nextUp: 'Your next outing',
   },
   status: {
     pending: 'Pending confirmation',
@@ -178,6 +191,11 @@ export const en = {
     prefReminders: 'Reminders',
     prefMarketing: 'Offers and news',
     favoritePlaces: 'Favorite places',
+    account: 'Account',
+    preferences: 'Preferences',
+    support: 'Support',
+    guestTitle: 'Welcome',
+    editProfile: 'Edit profile',
   },
   notifications: { title: 'Notifications', empty: 'You are all caught up', markAllRead: 'Mark all as read' },
   review: {

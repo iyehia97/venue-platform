@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { I18nProvider, useI18n } from '@/providers/I18nProvider';
 import { ThemeProvider, useTheme } from '@/providers/ThemeProvider';
+import { fontFamilyFor, useAppFonts } from '@/theme/fonts';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -17,23 +18,26 @@ const queryClient = new QueryClient({
 
 function RootStack() {
   const { colors, dark } = useTheme();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { loading } = useAuth();
+  const fontsReady = useAppFonts();
+  const ready = !loading && fontsReady;
 
   useEffect(() => {
-    if (!loading) void SplashScreen.hideAsync();
-  }, [loading]);
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
 
-  if (loading) return null;
+  if (!ready) return null;
 
   return (
     <>
       <StatusBar style={dark ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
-          headerTintColor: colors.primary,
+          headerTintColor: colors.text,
           headerStyle: { backgroundColor: colors.background },
-          headerTitleStyle: { color: colors.text },
+          headerShadowVisible: false,
+          headerTitleStyle: { color: colors.text, fontFamily: fontFamilyFor(locale, '700'), fontSize: 17 },
           contentStyle: { backgroundColor: colors.background },
           headerBackTitle: t('common.back'),
         }}
@@ -42,7 +46,7 @@ function RootStack() {
         <Stack.Screen name="setup" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="venue/[id]" options={{ title: '', headerTransparent: true }} />
+        <Stack.Screen name="venue/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="book/[branchId]" options={{ title: t('booking.title') }} />
         <Stack.Screen name="reservation/[id]" options={{ title: t('booking.reference') }} />
         <Stack.Screen name="notifications" options={{ title: t('notifications.title') }} />

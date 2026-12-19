@@ -1,4 +1,4 @@
-import { palette, type VenueSummary } from '@venue/shared';
+import type { VenueSummary } from '@venue/shared';
 import { router } from 'expo-router';
 import { StyleSheet } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
@@ -15,7 +15,7 @@ export function VenueMap({ venues }: { venues: VenueSummary[] }) {
           coordinate={{ latitude: v.latitude!, longitude: v.longitude! }}
           title={v.name}
           description={v.category_name_en}
-          pinColor={palette.navy800}
+          pinColor="#D63E1F"
           onCalloutPress={() => router.push(`/venue/${v.id}`)}
         />
       ))}

@@ -1,16 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  addDays, customerActions, errorMessage, formatDate, formatTime, isConfirmed, localized, spacing, todayInTimezone,
+  addDays, customerActions, errorMessage, formatDate, formatTime, localized, spacing, todayInTimezone,
 } from '@venue/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { cancelModification, cancelReservation, getReservation, requestModification, submitReview } from '@/api/reservations';
 import { getAvailableSlots } from '@/api/venues';
 import { Button, Card, Chip, ErrorState, Input, Screen, Skeleton, StatusBadge, Text } from '@/components/ui';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
+import { imageScrim, radius } from '@/theme';
 
 export default function ReservationDetails() {
   const { id, submitted } = useLocalSearchParams<{ id: string; submitted?: string }>();
@@ -31,8 +34,8 @@ export default function ReservationDetails() {
     onError: (e) => setError(errorMessage(e, locale)),
   });
 
-  if (q.isError) return <Screen><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Screen>;
-  if (!q.data) return <Screen><Skeleton height={140} /><Skeleton height={100} /></Screen>;
+  if (q.isError) return <Screen edges={[]}><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Screen>;
+  if (!q.data) return <Screen edges={[]}><Skeleton height={300} radius={radius.lg} /><Skeleton height={56} radius={radius.md} /></Screen>;
 
   const { reservation: r, history, modifications, policy, hasReview } = q.data;
   const pendingMod = modifications.find((m) => m.status === 'pending');
@@ -52,23 +55,53 @@ export default function ReservationDetails() {
   return (
     <Screen edges={[]} refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
       {submitted && r.status === 'pending' ? (
-        <Card style={{ backgroundColor: colors.warningBg, borderColor: colors.warningBg }}>
-          <Text variant="heading">{t('booking.submittedTitle')}</Text>
-          <Text>{t('booking.submittedBody')}</Text>
-        </Card>
+        <View style={[styles.banner, { backgroundColor: colors.successBg }]}>
+          <View style={[styles.bannerIcon, { backgroundColor: colors.success }]}>
+            <Ionicons name="paper-plane" size={18} color={colors.successBg} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="subheading" style={{ fontWeight: '700', color: colors.success }}>{t('booking.submittedTitle')}</Text>
+            <Text variant="caption" style={{ color: colors.text }}>{t('booking.submittedBody')}</Text>
+          </View>
+        </View>
       ) : null}
 
-      <Card>
-        <StatusBadge status={r.status} />
-        <Text variant="title">{r.branches?.name}</Text>
-        <Text>{formatDate(r.reservation_date, locale)} · {formatTime(r.reservation_time, locale)}</Text>
-        <Text muted>{t('common.guests', { count: r.party_size })}</Text>
-        <Text muted>{t('booking.reference')}: <Text style={{ fontWeight: '700' }}>{r.reference}</Text></Text>
-        {!isConfirmed(r.status) && r.status === 'pending' ? <Text variant="caption" style={{ color: colors.warning }}>{t('booking.notConfirmedYet')}</Text> : null}
-        {r.status_reason ? <Text variant="caption" muted>{r.status_reason}</Text> : null}
-        {r.special_requests ? <Text variant="caption" muted>“{r.special_requests}”</Text> : null}
-        <Button title={t('venue.about')} variant="ghost" onPress={() => router.push(`/venue/${r.branch_id}`)} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
-      </Card>
+      <View style={[styles.ticket, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <Pressable accessibilityRole="link" onPress={() => router.push(`/venue/${r.branch_id}`)} style={styles.ticketHead}>
+          {r.branches?.cover_image_url ? (
+            <Image source={{ uri: r.branches.cover_image_url }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          ) : <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.skeleton }]} />}
+          <LinearGradient colors={imageScrim} locations={[0.2, 0.5, 1]} style={StyleSheet.absoluteFill} />
+          <View style={{ padding: 16, gap: 8 }}>
+            <StatusBadge status={r.status} />
+            <Text variant="title" style={{ color: colors.onImage }} numberOfLines={2}>{r.branches?.name}</Text>
+          </View>
+        </Pressable>
+        <View style={styles.ticketGrid}>
+          <Info icon="calendar-outline" label={t('booking.date')} value={formatDate(r.reservation_date, locale)} />
+          <Info icon="time-outline" label={t('booking.time')} value={formatTime(r.reservation_time, locale)} />
+          <Info icon="people-outline" label={t('booking.guests')} value={String(r.party_size)} />
+        </View>
+        <View style={[styles.perforation, { borderColor: colors.border }]} />
+        <View style={styles.refRow}>
+          <View style={{ flex: 1 }}>
+            <Text variant="label" muted>{t('booking.reference')}</Text>
+            <Text variant="heading" selectable style={{ letterSpacing: 1.5 }}>{r.reference}</Text>
+          </View>
+          {r.status === 'pending' ? (
+            <View style={[styles.pill, { backgroundColor: colors.warningBg }]}>
+              <Ionicons name="hourglass-outline" size={14} color={colors.warning} />
+              <Text variant="caption" style={{ color: colors.warning, fontWeight: '700' }}>{t('booking.notConfirmedYet')}</Text>
+            </View>
+          ) : null}
+        </View>
+        {r.status_reason || r.special_requests ? (
+          <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 4 }}>
+            {r.status_reason ? <Text variant="caption" muted>{r.status_reason}</Text> : null}
+            {r.special_requests ? <Text variant="caption" muted>“{r.special_requests}”</Text> : null}
+          </View>
+        ) : null}
+      </View>
 
       {pendingMod ? (
         <Card>
@@ -106,8 +139,9 @@ export default function ReservationDetails() {
         <Card>
           <Text variant="heading">{t('reservations.history')}</Text>
           {history.map((h) => (
-            <View key={h.id} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md }}>
-              <Text>{t(`status.${h.to_status}`)}</Text>
+            <View key={h.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }} />
+              <Text style={{ flex: 1, fontWeight: '600' }}>{t(`status.${h.to_status}`)}</Text>
               <Text variant="caption" muted>{new Date(h.created_at).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-GB')}</Text>
             </View>
           ))}
@@ -201,3 +235,27 @@ function ReviewPanel({ onSubmit, loading }: { onSubmit: (rating: number, comment
     </Card>
   );
 }
+
+function Info({ icon, label, value }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; value: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flex: 1, gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <Ionicons name={icon} size={13} color={colors.textMuted} />
+        <Text variant="caption" muted style={{ fontSize: 12 }}>{label}</Text>
+      </View>
+      <Text style={{ fontWeight: '700' }} numberOfLines={1}>{value}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  banner: { flexDirection: 'row', gap: 12, padding: 14, borderRadius: radius.lg, alignItems: 'center' },
+  bannerIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  ticket: { borderRadius: radius.lg, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
+  ticketHead: { height: 170, justifyContent: 'flex-end' },
+  ticketGrid: { flexDirection: 'row', padding: 16, gap: 12 },
+  perforation: { borderTopWidth: 1.5, borderStyle: 'dashed', marginHorizontal: 16 },
+  refRow: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill },
+});

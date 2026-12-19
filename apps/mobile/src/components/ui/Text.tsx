@@ -1,24 +1,48 @@
-import { typography } from '@venue/shared';
-import { Text as RNText, type TextProps, type TextStyle } from 'react-native';
+import { StyleSheet, Text as RNText, type TextProps, type TextStyle } from 'react-native';
+import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
+import { fontFamilyFor, normalizeWeight } from '@/theme/fonts';
 
-type Variant = 'display' | 'title' | 'heading' | 'body' | 'caption' | 'label';
+export type TextVariant = 'display' | 'title' | 'heading' | 'subheading' | 'body' | 'caption' | 'label';
 
-const variants: Record<Variant, TextStyle> = {
-  display: { fontSize: typography.sizes.display, fontWeight: '700', lineHeight: typography.sizes.display * 1.2 },
-  title: { fontSize: typography.sizes.xxl, fontWeight: '700', lineHeight: typography.sizes.xxl * 1.2 },
-  heading: { fontSize: typography.sizes.lg, fontWeight: '600', lineHeight: typography.sizes.lg * 1.3 },
-  body: { fontSize: typography.sizes.md, lineHeight: typography.sizes.md * 1.45 },
-  caption: { fontSize: typography.sizes.sm, lineHeight: typography.sizes.sm * 1.4 },
-  label: { fontSize: typography.sizes.xs, fontWeight: '600', letterSpacing: 0.4, textTransform: 'uppercase' },
+const variants: Record<TextVariant, TextStyle> = {
+  display: { fontSize: 32, fontWeight: '800', lineHeight: 38, letterSpacing: -0.8 },
+  title: { fontSize: 26, fontWeight: '700', lineHeight: 32, letterSpacing: -0.5 },
+  heading: { fontSize: 19, fontWeight: '700', lineHeight: 25, letterSpacing: -0.3 },
+  subheading: { fontSize: 16, fontWeight: '600', lineHeight: 22 },
+  body: { fontSize: 15, fontWeight: '400', lineHeight: 22 },
+  caption: { fontSize: 13, fontWeight: '500', lineHeight: 18 },
+  label: { fontSize: 11, fontWeight: '700', lineHeight: 14, letterSpacing: 1, textTransform: 'uppercase' },
 };
 
-export function Text({ variant = 'body', muted, style, ...rest }: TextProps & { variant?: Variant; muted?: boolean }) {
+interface Props extends TextProps {
+  variant?: TextVariant;
+  muted?: boolean;
+  /** Shortcut for the accent color. */
+  accent?: boolean;
+}
+
+export function Text({ variant = 'body', muted, accent, style, ...rest }: Props) {
   const { colors } = useTheme();
+  const { locale } = useI18n();
+  const flat = StyleSheet.flatten([variants[variant], style]) ?? {};
+  const { fontWeight, ...without } = flat;
+  const ar = locale === 'ar';
+  const resolved: TextStyle = {
+    ...without,
+    fontFamily: flat.fontFamily ?? fontFamilyFor(locale, normalizeWeight(fontWeight)),
+    // Letter spacing breaks Arabic joining, and Arabic needs more vertical room.
+    ...(ar
+      ? { letterSpacing: 0, textTransform: 'none' as const, ...(without.fontSize ? { lineHeight: Math.round(without.fontSize * 1.6) } : null) }
+      : null),
+  };
   return (
     <RNText
       {...rest}
-      style={[variants[variant], { color: muted ? colors.textMuted : colors.text, textAlign: 'auto', writingDirection: 'auto' }, style]}
+      style={[
+        { color: muted ? colors.textMuted : accent ? colors.accent : colors.text, textAlign: 'auto', writingDirection: 'auto' },
+        resolved,
+      ]}
     />
   );
 }
