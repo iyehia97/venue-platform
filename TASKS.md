@@ -21,9 +21,9 @@
 - [ ] Run the mobile app on a device (Expo Go) and fix UI issues
 
 ## Pending
-- [ ] Photo upload to Supabase Storage from the dashboard (URLs only for now)
+- [x] Photo upload to Supabase Storage from the dashboard (gallery, cover, menu items; JPEG/PNG/WebP up to 5 MB; Storage RLS checks branch management rights) — hosted check pending `supabase/hosted/storage_setup.sql`
 - [ ] Arabic UI for the dashboards (English only for now)
-- [ ] Review reporting from the mobile app (DB ready)
+- [x] Review reporting from the mobile app (reason picker; duplicate reports blocked; reports land in the admin moderation queue)
 - [ ] Privacy policy and support URLs/email (placeholders in Profile)
 - [ ] Push notification registration in the app
 - [ ] Generate Supabase types and replace hand-written types

@@ -21,6 +21,18 @@ begin
     ('avatars', 'avatars', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
   on conflict (id) do nothing;
 
+  -- Storage inserts with RETURNING, so uploaders also need SELECT on their own objects.
+  -- (Public reads of the public buckets go through the CDN URL and need no policy.)
+  execute 'drop policy if exists venue_media_read on storage.objects';
+  execute $p$
+    create policy venue_media_read on storage.objects for select to authenticated
+      using (bucket_id = 'venue-media' and public.can_manage_branch(((storage.foldername(name))[2])::uuid))
+  $p$;
+  execute 'drop policy if exists avatars_read on storage.objects';
+  execute $p$
+    create policy avatars_read on storage.objects for select to authenticated
+      using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text)
+  $p$;
   execute 'drop policy if exists venue_media_write on storage.objects';
   execute $p$
     create policy venue_media_write on storage.objects for insert to authenticated

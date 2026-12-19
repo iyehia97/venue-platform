@@ -5,9 +5,13 @@
 ### Added
 - Web dashboards (Next.js 16): merchant area and super admin area, server actions over RLS-protected Supabase calls.
 - Browser E2E (`scripts/e2e-web.mjs`) and hosted smoke test (`scripts/smoke-hosted.mjs`).
+- Merchant dashboard photo upload to Supabase Storage (venue gallery, cover photo, menu item photos); removed images are deleted from Storage too.
+- Mobile: report a review (reason + optional details) from the venue screen.
+- Hosted smoke test now checks Storage permissions (owner can upload; staff, other merchants and customers cannot).
 
 ### Fixed
 - Demo users inserted by SQL could not sign in on hosted Supabase (NULL token columns).
+- Storage buckets and policies were silently skipped on hosted Supabase (`information_schema.schemata` hides schemas the role does not own); now detected via `pg_namespace`. Existing dev projects: run `supabase/hosted/storage_setup.sql`.
 
 ### Added (earlier)
 - Monorepo structure (pnpm workspaces).

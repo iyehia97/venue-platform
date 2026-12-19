@@ -8,6 +8,7 @@ import { Dimensions, FlatList, Linking, Platform, Pressable, StyleSheet, View } 
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getVenueDetails } from '@/api/venues';
 import { Button, Card, Chip, ErrorState, Skeleton, Text } from '@/components/ui';
+import { ReportReview } from '@/components/venue/ReportReview';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useRecentlyViewed } from '@/hooks/useRecentlyViewed';
 import { useAuth } from '@/providers/AuthProvider';
@@ -173,6 +174,7 @@ export default function VenueDetailsScreen() {
                         {r.is_sample ? <Chip label={t('common.sampleData')} /> : null}
                       </View>
                       {r.comment ? <Text>{r.comment}</Text> : null}
+                      <ReportReview reviewId={r.id} />
                     </Card>
                   ))}
                 </View>
