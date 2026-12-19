@@ -38,9 +38,10 @@ begin
     create policy venue_media_write on storage.objects for insert to authenticated
       with check (bucket_id = 'venue-media'
         and public.can_manage_branch(((storage.foldername(name))[2])::uuid)
+        -- Qualify objects.name: inside this subquery a bare "name" would bind to branches.name.
         and exists (select 1 from public.branches b
-                    where b.id = ((storage.foldername(name))[2])::uuid
-                      and b.merchant_id = ((storage.foldername(name))[1])::uuid))
+                    where b.id = ((storage.foldername(objects.name))[2])::uuid
+                      and b.merchant_id = ((storage.foldername(objects.name))[1])::uuid))
   $p$;
   execute 'drop policy if exists venue_media_modify on storage.objects';
   execute $p$

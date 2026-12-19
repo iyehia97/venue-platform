@@ -39,6 +39,15 @@ Automated: `pnpm test:db` (database), `pnpm test` (shared unit tests).
 | Admin | Approves merchant (audited), sees all reservations, suspends venue | ✅ |
 | Favorites | Own only, private | ✅ |
 
+## Storage (supabase/tests/15_storage.sql, 9 assertions)
+- Buckets exist; staff, another merchant and a customer cannot upload a branch's media.
+- The owner can upload and delete; the path must name the branch's own merchant.
+- Users can upload only their own avatar.
+- Hosted: `scripts/smoke-hosted.mjs` repeats the upload checks against the real Storage API.
+
+## Mobile: review reporting (manual + hosted check)
+- Signed-in customer reports a review with a reason; a second report of the same review says "already reported"; reporting as another user is refused by RLS; the report appears in the admin moderation queue.
+
 ## Shared package
 
 | Case | Status |

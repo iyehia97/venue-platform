@@ -29,6 +29,10 @@ echo "→ 10_access_and_lifecycle.sql"
 PASSES=$(grep -c 'NOTICE:  ok' "$OUT" || true)
 echo "assertions passed: $PASSES"
 grep -q 'ALL DATABASE TESTS PASSED' "$OUT"
+echo "→ 15_storage.sql"
+"${PSQL[@]}" -d app_test -f "$ROOT/supabase/tests/15_storage.sql" 2>&1 | tee "$OUT" | grep -E 'FAIL|ERROR|PASSED' || true
+echo "storage assertions passed: $(grep -c 'NOTICE:  ok' "$OUT" || true)"
+grep -q 'STORAGE TESTS PASSED' "$OUT"
 
 if [ -f "$ROOT/supabase/tests/20_concurrency.sh" ]; then
   echo "→ 20_concurrency.sh"
