@@ -1,20 +1,31 @@
 'use server';
 import { bool, mutate, num, optStr, str } from '@/lib/actions';
+import { fileFrom, removeVenueImage, uploadVenueImage } from '@/lib/storage';
 
 export async function saveBranch(f: FormData) {
   const id = str(f, 'id');
   const status = str(f, 'status');
-  await mutate(`/merchant/venues?branch=${id}`, (s) => s.from('branches').update({
+  const cover = fileFrom(f, 'cover_file');
+  await mutate(`/merchant/venues?branch=${id}`, async (s) => {
+    let coverUrl = optStr(f, 'cover_image_url');
+    if (cover) {
+      const up = await uploadVenueImage(s, id, cover);
+      if ('error' in up) return up;
+      coverUrl = up.url;
+    }
+    return s.from('branches').update({
+    cover_image_url: coverUrl,
     name: str(f, 'name'), description: optStr(f, 'description'), address: optStr(f, 'address'),
     latitude: num(f, 'latitude'), longitude: num(f, 'longitude'), phone: optStr(f, 'phone'), email: optStr(f, 'email'),
     website: optStr(f, 'website'), instagram: optStr(f, 'instagram'), price_level: num(f, 'price_level'),
-    avg_price_per_person: num(f, 'avg_price_per_person'), cover_image_url: optStr(f, 'cover_image_url'),
+    avg_price_per_person: num(f, 'avg_price_per_person'),
     cuisines: str(f, 'cuisines').split(',').map((c) => c.trim()).filter(Boolean),
     has_indoor_seating: bool(f, 'has_indoor_seating'), has_outdoor_seating: bool(f, 'has_outdoor_seating'),
     is_family_friendly: bool(f, 'is_family_friendly'), dress_code: optStr(f, 'dress_code'), min_age: num(f, 'min_age'),
     minimum_charge: num(f, 'minimum_charge'),
     ...(status === 'draft' || status === 'published' ? { status } : {}),
-  }).eq('id', id).select('id'));
+  }).eq('id', id).select('id');
+  });
 }
 
 export async function setAmenities(f: FormData) {
@@ -29,11 +40,25 @@ export async function setAmenities(f: FormData) {
 
 export async function addImage(f: FormData) {
   const id = str(f, 'id');
-  await mutate(`/merchant/venues?branch=${id}`, (s) => s.from('branch_images').insert({ branch_id: id, url: str(f, 'url'), caption: optStr(f, 'caption'), sort_order: num(f, 'sort_order') ?? 0 }));
+  const file = fileFrom(f, 'file');
+  await mutate(`/merchant/venues?branch=${id}`, async (s) => {
+    let url = str(f, 'url');
+    if (file) {
+      const up = await uploadVenueImage(s, id, file);
+      if ('error' in up) return up;
+      url = up.url;
+    }
+    if (!url) return { error: { message: 'upload_failed' } };
+    return s.from('branch_images').insert({ branch_id: id, url, caption: optStr(f, 'caption'), sort_order: num(f, 'sort_order') ?? 0 });
+  });
 }
 
 export async function deleteImage(f: FormData) {
-  await mutate(`/merchant/venues?branch=${str(f, 'id')}`, (s) => s.from('branch_images').delete().eq('id', str(f, 'image_id')).select('id'));
+  await mutate(`/merchant/venues?branch=${str(f, 'id')}`, async (s) => {
+    const del = await s.from('branch_images').delete().eq('id', str(f, 'image_id')).select('id, url');
+    if (!del.error && del.data?.[0]) await removeVenueImage(s, del.data[0].url);
+    return del;
+  });
 }
 
 export async function createVenue(f: FormData) {

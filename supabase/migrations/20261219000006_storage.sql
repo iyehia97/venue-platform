@@ -6,7 +6,9 @@
 -- =============================================================================
 do $$
 begin
-  if not exists (select 1 from information_schema.schemata where schema_name = 'storage') then
+  -- pg_namespace, not information_schema.schemata: the latter hides schemas the current role
+  -- does not own (on hosted Supabase, storage is owned by supabase_storage_admin).
+  if not exists (select 1 from pg_catalog.pg_namespace where nspname = 'storage') then
     raise notice 'storage schema not found, skipping storage setup';
     return;
   end if;
@@ -17,6 +19,7 @@ begin
     ('avatars', 'avatars', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
   on conflict (id) do nothing;
 
+  execute 'drop policy if exists venue_media_write on storage.objects';
   execute $p$
     create policy venue_media_write on storage.objects for insert to authenticated
       with check (bucket_id = 'venue-media'
@@ -25,22 +28,27 @@ begin
                     where b.id = ((storage.foldername(name))[2])::uuid
                       and b.merchant_id = ((storage.foldername(name))[1])::uuid))
   $p$;
+  execute 'drop policy if exists venue_media_modify on storage.objects';
   execute $p$
     create policy venue_media_modify on storage.objects for update to authenticated
       using (bucket_id = 'venue-media' and public.can_manage_branch(((storage.foldername(name))[2])::uuid))
   $p$;
+  execute 'drop policy if exists venue_media_delete on storage.objects';
   execute $p$
     create policy venue_media_delete on storage.objects for delete to authenticated
       using (bucket_id = 'venue-media' and public.can_manage_branch(((storage.foldername(name))[2])::uuid))
   $p$;
+  execute 'drop policy if exists avatars_write on storage.objects';
   execute $p$
     create policy avatars_write on storage.objects for insert to authenticated
       with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text)
   $p$;
+  execute 'drop policy if exists avatars_modify on storage.objects';
   execute $p$
     create policy avatars_modify on storage.objects for update to authenticated
       using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text)
   $p$;
+  execute 'drop policy if exists avatars_delete on storage.objects';
   execute $p$
     create policy avatars_delete on storage.objects for delete to authenticated
       using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text)

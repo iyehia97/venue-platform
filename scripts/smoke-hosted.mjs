@@ -54,5 +54,22 @@ ok(notes?.some((n) => n.type === 'reservation_approved'), 'customer got approval
 const { data: cx, error: cxe } = await customer.rpc('cancel_reservation', { p_reservation_id: r?.id, p_reason: 'smoke test cleanup' });
 ok(!cxe && cx?.status === 'cancelled', 'customer cancels (cleanup)');
 
+// --- Storage: only managers of a branch can upload its media -----------------
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64');
+const owner = client();
+await owner.auth.signInWithPassword({ email: 'owner@demo.local', password: PASS });
+const { data: nile } = await owner.from('branches').select('merchant_id').eq('id', NILE).single();
+const objPath = `${nile?.merchant_id}/${NILE}/smoke-${Date.now()}.png`;
+const up = (c) => c.storage.from('venue-media').upload(objPath, png, { contentType: 'image/png' });
+ok(Boolean((await up(staff)).error), 'staff cannot upload venue photos');
+ok(Boolean((await up(other)).error), 'other merchant cannot upload to this venue');
+ok(Boolean((await up(customer)).error), 'customer cannot upload venue photos');
+const { error: oe } = await up(owner);
+ok(!oe, `owner uploads a venue photo${oe ? ': ' + oe.message : ''}`);
+const pub = await fetch(owner.storage.from('venue-media').getPublicUrl(objPath).data.publicUrl);
+ok(pub.ok && pub.headers.get('content-type')?.startsWith('image/'), `uploaded photo is publicly readable (${pub.status})`);
+const { data: rm } = await owner.storage.from('venue-media').remove([objPath]);
+ok(rm?.length === 1, 'owner removes the photo (cleanup)');
+
 console.log(failures ? `\n${failures} FAILED` : '\nALL SMOKE CHECKS PASSED');
 process.exit(failures ? 1 : 0);

@@ -43,7 +43,7 @@ export default async function VenuesPage({ searchParams }: { searchParams: Promi
       {errorText(sp.error) ? <p className="error" role="alert">{errorText(sp.error)}</p> : null}
       {b.status === 'suspended' ? <p className="notice">This venue is suspended by the platform. Contact support.</p> : null}
 
-      <form action={saveBranch} className="card stack">
+      <form action={saveBranch} className="card stack" encType="multipart/form-data">
         <input type="hidden" name="id" value={b.id} />
         <h2>Details</h2>
         <div className="grid">
@@ -68,7 +68,14 @@ export default async function VenuesPage({ searchParams }: { searchParams: Promi
         </div>
         <label>Address<input name="address" defaultValue={b.address ?? ''} /></label>
         <label>Description<textarea name="description" rows={4} defaultValue={b.description ?? ''} /></label>
-        <label>Cover image URL<input name="cover_image_url" defaultValue={b.cover_image_url ?? ''} /></label>
+        <div className="row">
+          {b.cover_image_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={b.cover_image_url} alt="Current cover" style={{ width: 160, height: 90, objectFit: 'cover', borderRadius: 8 }} />
+          ) : null}
+          <label>Upload new cover (JPEG, PNG or WebP, up to 5 MB)<input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp" /></label>
+          <label style={{ flex: 1 }}>or cover image URL<input name="cover_image_url" defaultValue={b.cover_image_url ?? ''} /></label>
+        </div>
         <div className="row">
           <label style={{ flexDirection: 'row', alignItems: 'center' }}><input type="checkbox" name="has_indoor_seating" defaultChecked={b.has_indoor_seating} /> Indoor seating</label>
           <label style={{ flexDirection: 'row', alignItems: 'center' }}><input type="checkbox" name="has_outdoor_seating" defaultChecked={b.has_outdoor_seating} /> Outdoor seating</label>
@@ -101,12 +108,12 @@ export default async function VenuesPage({ searchParams }: { searchParams: Promi
         </div>
         <form action={addImage} className="row">
           <input type="hidden" name="id" value={b.id} />
-          <label>Image URL<input name="url" type="url" required /></label>
+          <label>Upload photo (JPEG, PNG or WebP, up to 5 MB)<input type="file" name="file" accept="image/jpeg,image/png,image/webp" /></label>
+          <label>or image URL<input name="url" type="url" /></label>
           <label>Caption<input name="caption" /></label>
           <label>Order<input name="sort_order" type="number" defaultValue={0} /></label>
           <button className="btn secondary">Add image</button>
         </form>
-        <p className="muted">Direct photo upload to Supabase Storage comes next; the storage bucket and permissions are already in place.</p>
       </section>
       {create}
     </div>
