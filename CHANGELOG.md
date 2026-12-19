@@ -12,3 +12,5 @@
 - `packages/shared`: reservation status rules, Arabic/English dictionaries,
   design tokens with contrast tests, formatting and validation (33 unit tests).
 - Project documentation set.
+- Customer mobile app (Expo SDK 58, Expo Router): all MVP customer screens wired to Supabase, Arabic/English with RTL, light/dark theme, skeletons, empty and error states.
+- `supabase/hosted/dev_setup.sql` single-file setup for a hosted development project, and optional `cron_jobs.sql`.

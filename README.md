@@ -48,7 +48,15 @@ supabase start                  # applies supabase/migrations and seeds
 supabase status                 # prints the local URL and anon key for .env
 ```
 
-### Hosted Supabase
+### Hosted Supabase (development project, quickest)
+
+1. Open the project's SQL Editor and run `supabase/hosted/dev_setup.sql`
+   (regenerate with `scripts/build-hosted-setup.sh`). It creates the schema,
+   security, demo accounts and sample venues in one transaction.
+2. Optional: enable the `pg_cron` extension and run `supabase/hosted/cron_jobs.sql`.
+3. Put the Project URL and publishable (anon) key in `apps/mobile/.env`.
+
+### Hosted Supabase (CLI)
 
 ```bash
 supabase link --project-ref <ref>
