@@ -1,26 +1,46 @@
-import { radii, spacing } from '@venue/shared';
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet } from 'react-native';
+import { tap } from '@/lib/haptics';
 import { useTheme } from '@/providers/ThemeProvider';
+import { radius } from '@/theme';
 import { Text } from './Text';
 
-export function Chip({ label, selected, onPress, disabled }: { label: string; selected?: boolean; onPress?: () => void; disabled?: boolean }) {
+type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+export function Chip({
+  label, selected, onPress, disabled, icon, size = 'md',
+}: { label: string; selected?: boolean; onPress?: () => void; disabled?: boolean; icon?: IconName; size?: 'md' | 'lg' }) {
   const { colors } = useTheme();
+  const fg = selected ? colors.onPrimary : colors.text;
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityState={{ selected: Boolean(selected), disabled: Boolean(disabled) }}
-      onPress={onPress}
+      onPress={onPress ? () => { tap(); onPress(); } : undefined}
       disabled={disabled}
-      style={[
+      style={({ pressed }) => [
         styles.chip,
-        { backgroundColor: selected ? colors.primary : colors.card, borderColor: selected ? colors.primary : colors.border, opacity: disabled ? 0.4 : 1 },
+        size === 'lg' && styles.lg,
+        {
+          backgroundColor: selected ? colors.primary : colors.fill,
+          opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+        },
       ]}
     >
-      <Text variant="caption" style={{ color: selected ? colors.onPrimary : colors.text, fontWeight: '600' }}>{label}</Text>
+      {icon ? <Ionicons name={icon} size={15} color={fg} /> : null}
+      <Text variant="caption" style={{ color: fg, fontWeight: '600' }}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  chip: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radii.pill, borderWidth: 1, minHeight: 36, justifyContent: 'center' },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+    minHeight: 36,
+  },
+  lg: { minHeight: 44, paddingHorizontal: 18 },
 });

@@ -28,11 +28,11 @@ export default function ForgotPassword() {
   };
 
   return (
-    <Screen edges={[]}>
-      <Text variant="title">{t('auth.resetPassword')}</Text>
+    <Screen edges={[]} contentStyle={{ paddingTop: 28, gap: 18 }}>
+      <Text variant="display">{t('auth.resetPassword')}</Text>
       {sent ? <Text>{t('auth.resetSent')}</Text> : (
         <>
-          <Input label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+          <Input icon="mail-outline" label={t('auth.email')} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
           {error ? <Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text> : null}
           <Button title={t('common.continue')} loading={loading} disabled={!email.includes('@')} onPress={() => void submit()} />
         </>

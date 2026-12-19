@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { spacing } from '@venue/shared';
 import { router } from 'expo-router';
 import { FlatList, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +10,7 @@ import { useFavorites } from '@/hooks/useFavorites';
 import { useAuth } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
+import { TAB_BAR_SPACE } from '@/theme';
 
 export default function Favorites() {
   const { t } = useI18n();
@@ -31,14 +31,18 @@ export default function Favorites() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={{ padding: spacing.lg }}><Text variant="title" accessibilityRole="header">{t('favorites.title')}</Text></View>
+      <View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 }}>
+        <Text variant="title" accessibilityRole="header">{t('favorites.title')}</Text>
+        {list.length ? <Text variant="caption" muted>{t('explore.results', { count: list.length })}</Text> : null}
+      </View>
       {error ? <ErrorState error={error} onRetry={() => { void favorites.query.refetch(); void venues.refetch(); }} /> : loading ? (
-        <View style={{ padding: spacing.lg, gap: spacing.md }}><VenueCardSkeleton /></View>
+        <View style={{ paddingHorizontal: 20, gap: 14 }}><VenueCardSkeleton /></View>
       ) : (
         <FlatList
           data={list}
           keyExtractor={(v) => v.id}
-          contentContainerStyle={{ padding: spacing.lg, paddingTop: 0, gap: spacing.lg }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: TAB_BAR_SPACE, gap: 24 }}
+          showsVerticalScrollIndicator={false}
           ListEmptyComponent={<EmptyState icon="heart-outline" title={t('favorites.empty')} hint={t('favorites.emptyHint')}
             action={{ label: t('tabs.explore'), onPress: () => router.push('/(tabs)/explore') }} />}
           renderItem={({ item }) => <VenueCard venue={item} favorite onToggleFavorite={() => void favorites.toggle(item.id)} />}

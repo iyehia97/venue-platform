@@ -39,11 +39,11 @@ export default function ProfileEdit() {
   };
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={[]} contentStyle={{ paddingTop: 20, gap: 16 }}>
       {!profile?.phone ? <Text muted>{t('auth.completeProfile')}</Text> : null}
-      <Input label={t('auth.fullName')} value={name} onChangeText={setName} autoComplete="name" />
-      <Input label={t('auth.phone')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" />
-      <Input label={t('auth.email')} value={user.email ?? ''} editable={false} />
+      <Input icon="person-outline" label={t('auth.fullName')} value={name} onChangeText={setName} autoComplete="name" />
+      <Input icon="call-outline" label={t('auth.phone')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" />
+      <Input icon="mail-outline" label={t('auth.email')} value={user.email ?? ''} editable={false} />
       {error ? <Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text> : null}
       <Button title={t('common.save')} loading={saving} onPress={() => void save()} />
     </Screen>

@@ -1,14 +1,11 @@
-import { Ionicons } from '@expo/vector-icons';
-import { spacing } from '@venue/shared';
-import { router, type Href } from 'expo-router';
-import { Alert, Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { router } from 'expo-router';
+import { Alert, Linking, StyleSheet, Switch, View } from 'react-native';
 import { updateProfile } from '@/api/profile';
-import { Button, Card, Chip, Screen, Text } from '@/components/ui';
+import { Button, Card, IconButton, ListRow, Screen, Segmented, Text } from '@/components/ui';
 import { useAuth } from '@/providers/AuthProvider';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
-
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
+import { radius, TAB_BAR_SPACE } from '@/theme';
 
 export default function Profile() {
   const { t, locale, setLocale } = useI18n();
@@ -16,6 +13,7 @@ export default function Profile() {
   const { user, profile, signOut, refreshProfile } = useAuth();
 
   const changeLanguage = async (next: 'en' | 'ar') => {
+    if (next === locale) return;
     const needsRestart = await setLocale(next);
     if (user) await updateProfile(user.id, { locale: next }).catch(() => undefined);
     if (needsRestart) {
@@ -31,71 +29,91 @@ export default function Profile() {
     await refreshProfile();
   };
 
+  const displayName = profile?.full_name || user?.email || t('profile.guestTitle');
+  const initials = (profile?.full_name || user?.email || '?').split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+  const prefKeys = ['reservation_updates', 'reminders', 'marketing'] as const;
+
   return (
-    <Screen>
+    <Screen bottomInset={TAB_BAR_SPACE} contentStyle={{ gap: 26 }}>
       <Text variant="title" accessibilityRole="header">{t('profile.title')}</Text>
+
       {user ? (
-        <Card>
-          <Text variant="heading">{profile?.full_name || user.email}</Text>
-          <Text muted>{user.email}</Text>
-          <Button title={t('profile.personalInfo')} variant="secondary" onPress={() => router.push('/profile-edit')} />
-        </Card>
+        <View style={styles.hero}>
+          <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
+            <Text variant="title" style={{ color: colors.onAccent }}>{initials}</Text>
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text variant="heading" numberOfLines={1}>{displayName}</Text>
+            <Text variant="caption" muted numberOfLines={1}>{user.email}</Text>
+          </View>
+          <IconButton icon="create-outline" label={t('profile.editProfile')} onPress={() => router.push('/profile-edit')} />
+        </View>
       ) : (
-        <Card>
-          <Text>{t('auth.signInRequiredBody')}</Text>
-          <Button title={t('common.signIn')} onPress={() => router.push('/auth/sign-in')} />
+        <Card style={{ backgroundColor: colors.primary, borderColor: colors.primary }}>
+          <Text variant="heading" style={{ color: colors.onPrimary }}>{t('profile.guestTitle')}</Text>
+          <Text style={{ color: colors.onPrimary, opacity: 0.8 }}>{t('auth.signInRequiredBody')}</Text>
+          <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+            <Button title={t('common.signIn')} variant="accent" size="sm" onPress={() => router.push('/auth/sign-in')} />
+            <Button title={t('auth.createAccount')} variant="outline" size="sm" onPress={() => router.push('/auth/sign-up')}
+              style={{ borderColor: 'rgba(255,255,255,0.3)' }} />
+          </View>
         </Card>
       )}
 
       {user ? (
-        <Card>
-          <Row icon="calendar-outline" label={t('profile.reservationHistory')} href="/(tabs)/reservations" />
-          <Row icon="heart-outline" label={t('profile.favoritePlaces')} href="/(tabs)/favorites" />
-          <Row icon="notifications-outline" label={t('notifications.title')} href="/notifications" />
-        </Card>
+        <Group title={t('profile.account')}>
+          <ListRow icon="person-outline" label={t('profile.personalInfo')} onPress={() => router.push('/profile-edit')} />
+          <ListRow icon="calendar-outline" label={t('profile.reservationHistory')} onPress={() => router.push('/(tabs)/reservations')} />
+          <ListRow icon="heart-outline" label={t('profile.favoritePlaces')} onPress={() => router.push('/(tabs)/favorites')} />
+          <ListRow icon="notifications-outline" label={t('notifications.title')} onPress={() => router.push('/notifications')} last />
+        </Group>
       ) : null}
 
-      <Card>
-        <Text variant="heading">{t('profile.language')}</Text>
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <Chip label="English" selected={locale === 'en'} onPress={() => void changeLanguage('en')} />
-          <Chip label="العربية" selected={locale === 'ar'} onPress={() => void changeLanguage('ar')} />
+      <Group title={t('profile.language')}>
+        <View style={{ paddingVertical: 12 }}>
+          <Segmented
+            value={locale}
+            onChange={(k) => void changeLanguage(k)}
+            options={[{ key: 'en', label: 'English' }, { key: 'ar', label: 'العربية' }]}
+          />
         </View>
-      </Card>
+      </Group>
 
       {user ? (
-        <Card>
-          <Text variant="heading">{t('profile.notifications')}</Text>
-          {(['reservation_updates', 'reminders', 'marketing'] as const).map((k) => (
-            <View key={k} style={styles.row}>
-              <Text style={{ flex: 1 }}>{t(k === 'reservation_updates' ? 'profile.prefReservationUpdates' : k === 'reminders' ? 'profile.prefReminders' : 'profile.prefMarketing')}</Text>
-              <Switch value={Boolean(prefs[k])} onValueChange={() => void togglePref(k)} trackColor={{ true: colors.accent }} />
-            </View>
+        <Group title={t('profile.notifications')}>
+          {prefKeys.map((k, i) => (
+            <ListRow
+              key={k}
+              icon={k === 'reservation_updates' ? 'checkmark-done-outline' : k === 'reminders' ? 'alarm-outline' : 'pricetag-outline'}
+              label={t(k === 'reservation_updates' ? 'profile.prefReservationUpdates' : k === 'reminders' ? 'profile.prefReminders' : 'profile.prefMarketing')}
+              last={i === prefKeys.length - 1}
+              right={<Switch value={Boolean(prefs[k])} onValueChange={() => void togglePref(k)} trackColor={{ true: colors.accent, false: colors.fill }} />}
+            />
           ))}
-        </Card>
+        </Group>
       ) : null}
 
-      <Card>
-        <Row icon="shield-checkmark-outline" label={t('profile.privacy')} onPress={() => void Linking.openURL('https://example.com/privacy')} />
-        <Row icon="help-circle-outline" label={t('profile.help')} onPress={() => void Linking.openURL('mailto:support@example.com')} />
-      </Card>
-
-      {user ? <Button title={t('common.signOut')} variant="danger" onPress={() => void signOut()} /> : null}
+      <Group title={t('profile.support')}>
+        <ListRow icon="shield-checkmark-outline" label={t('profile.privacy')} onPress={() => void Linking.openURL('https://example.com/privacy')} />
+        <ListRow icon="help-circle-outline" label={t('profile.help')} onPress={() => void Linking.openURL('mailto:support@example.com')} last={!user} />
+        {user ? <ListRow icon="log-out-outline" label={t('common.signOut')} danger onPress={() => void signOut()} last /> : null}
+      </Group>
     </Screen>
   );
 }
 
-function Row({ icon, label, href, onPress }: { icon: IconName; label: string; href?: Href; onPress?: () => void }) {
-  const { colors } = useTheme();
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  const { colors, dark } = useTheme();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress ?? (() => href && router.push(href))} style={styles.row}>
-      <Ionicons name={icon} size={22} color={colors.primary} />
-      <Text style={{ flex: 1 }}>{label}</Text>
-      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-    </Pressable>
+    <View style={{ gap: 8 }}>
+      <Text variant="label" muted style={{ paddingHorizontal: 4 }}>{title}</Text>
+      <View style={[styles.group, { backgroundColor: colors.card, borderColor: dark ? colors.border : 'transparent' }]}>{children}</View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  avatar: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
+  group: { borderRadius: radius.lg, paddingHorizontal: 14, borderWidth: StyleSheet.hairlineWidth },
 });

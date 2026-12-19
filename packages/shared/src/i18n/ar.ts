@@ -60,6 +60,12 @@ export const ar: Dictionary = {
     topRated: 'الأعلى تقييمًا',
     popular: 'الأكثر طلبًا',
     recentlyViewed: 'شوفتها مؤخرًا',
+    greetingMorning: 'صباح الخير',
+    greetingAfternoon: 'مساء الخير',
+    greetingEvening: 'مساء الخير',
+    heroTitle: 'نخرج فين النهارده؟',
+    featuredHint: 'أماكن مختارة تستاهل المشوار',
+    guest: 'يا صديقي',
   },
   explore: {
     title: 'استكشف',
@@ -116,6 +122,9 @@ export const ar: Dictionary = {
     notAcceptingReservations: 'المكان مش بياخد حجوزات حاليًا.',
     favoriteAdded: 'اتضاف للمفضلة',
     favoriteRemoved: 'اتشال من المفضلة',
+    reviewsCount: '{{count}} تقييم',
+    perPerson: 'للفرد',
+    gallery: '{{index}} من {{count}}',
   },
   booking: {
     title: 'طلب حجز ترابيزة',
@@ -138,6 +147,9 @@ export const ar: Dictionary = {
     notConfirmedYet: 'لسه متأكدش',
     reference: 'رقم الحجز',
     viewReservation: 'عرض الطلب',
+    partyHint: 'من {{min}} لـ {{max}} أفراد',
+    whenTitle: 'جاي إمتى؟',
+    detailsTitle: 'شوية تفاصيل',
   },
   reservations: {
     title: 'حجوزاتي',
@@ -156,6 +168,7 @@ export const ar: Dictionary = {
     review: 'قيّم زيارتك',
     contactVenue: 'فات وقت الإلغاء أونلاين. اتصل بالمكان.',
     history: 'سجل الحالة',
+    nextUp: 'خروجتك الجاية',
   },
   status: {
     pending: 'في انتظار التأكيد',
@@ -180,6 +193,11 @@ export const ar: Dictionary = {
     prefReminders: 'التذكيرات',
     prefMarketing: 'العروض والأخبار',
     favoritePlaces: 'الأماكن المفضلة',
+    account: 'الحساب',
+    preferences: 'الإعدادات',
+    support: 'المساعدة',
+    guestTitle: 'أهلًا بيك',
+    editProfile: 'تعديل البيانات',
   },
   notifications: { title: 'الإشعارات', empty: 'مفيش إشعارات جديدة', markAllRead: 'تعليم الكل كمقروء' },
   review: {

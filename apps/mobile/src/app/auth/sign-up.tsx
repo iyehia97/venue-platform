@@ -43,12 +43,15 @@ export default function SignUp() {
   };
 
   return (
-    <Screen edges={[]}>
-      <Text variant="title">{t('auth.createAccount')}</Text>
-      <Input label={t('auth.fullName')} value={form.fullName} onChangeText={set('fullName')} autoComplete="name" error={errors.fullName} />
-      <Input label={t('auth.email')} value={form.email} onChangeText={set('email')} autoCapitalize="none" keyboardType="email-address" autoComplete="email" error={errors.email} />
-      <Input label={t('auth.phone')} value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" error={errors.phone} />
-      <Input label={t('auth.password')} value={form.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" error={errors.password} />
+    <Screen edges={[]} contentStyle={{ paddingTop: 28, gap: 16 }}>
+      <View style={{ gap: 6, marginBottom: 8 }}>
+        <Text variant="display">{t('auth.createAccount')}</Text>
+        <Text muted>{t('app.tagline')}</Text>
+      </View>
+      <Input icon="person-outline" label={t('auth.fullName')} value={form.fullName} onChangeText={set('fullName')} autoComplete="name" error={errors.fullName} />
+      <Input icon="mail-outline" label={t('auth.email')} value={form.email} onChangeText={set('email')} autoCapitalize="none" keyboardType="email-address" autoComplete="email" error={errors.email} />
+      <Input icon="call-outline" label={t('auth.phone')} value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" error={errors.phone} />
+      <Input icon="lock-closed-outline" label={t('auth.password')} value={form.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" error={errors.password} />
       {error ? <Text accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text> : null}
       <Button title={t('auth.createAccount')} loading={loading} onPress={() => void submit()} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.xs }}>
