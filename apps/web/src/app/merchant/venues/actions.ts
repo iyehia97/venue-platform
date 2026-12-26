@@ -16,6 +16,10 @@ export async function saveBranch(f: FormData) {
     return s.from('branches').update({
     cover_image_url: coverUrl,
     name: str(f, 'name'), description: optStr(f, 'description'), address: optStr(f, 'address'),
+    // Optional Arabic versions shown to customers using the app in Arabic.
+    name_ar: optStr(f, 'name_ar'), description_ar: optStr(f, 'description_ar'), address_ar: optStr(f, 'address_ar'),
+    dress_code_ar: optStr(f, 'dress_code_ar'),
+    cuisines_ar: str(f, 'cuisines_ar').split(/[,،]/).map((c) => c.trim()).filter(Boolean),
     latitude: num(f, 'latitude'), longitude: num(f, 'longitude'), phone: optStr(f, 'phone'), email: optStr(f, 'email'),
     website: optStr(f, 'website'), instagram: optStr(f, 'instagram'), price_level: num(f, 'price_level'),
     avg_price_per_person: num(f, 'avg_price_per_person'),

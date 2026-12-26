@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatDate, formatTime, reservationTab, type ReservationTab } from '@venue/shared';
+import { formatDate, formatTime, localizedText, reservationTab, type ReservationTab } from '@venue/shared';
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
@@ -69,7 +69,7 @@ export default function Reservations() {
               </View>
               <View style={{ flex: 1, gap: 6 }}>
                 <StatusBadge status={item.status} />
-                <Text variant="subheading" style={{ fontWeight: '700' }} numberOfLines={1}>{item.branches?.name}</Text>
+                <Text variant="subheading" style={{ fontWeight: '700' }} numberOfLines={1}>{item.branches ? localizedText(item.branches, 'name', locale) : ''}</Text>
                 <View style={styles.meta}>
                   <Ionicons name="calendar-outline" size={13} color={colors.textMuted} />
                   <Text variant="caption" muted>{formatDate(item.reservation_date, locale)}</Text>

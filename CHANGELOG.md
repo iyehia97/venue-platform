@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Changed
+- Arabic venue content: optional `*_ar` columns on branches/brands (migration `20261226000001`), merchant venue form fields for them, sample Arabic data for the demo venues, and the app shows them in Arabic. Existing dev projects: run `supabase/hosted/upgrade_2026-12-26_arabic_venue_content.sql`.
+- Arabic UI now uses Western digits everywhere (no more mixed ٨٥٠ / 4.5), text aligns to the UI's start edge even for English content, and the Home featured card is smaller.
+- Customer app polish: tab bar labels no longer clip (shorter English tab names, opaque bar on Android), venue tabs no longer truncate, booking time slots fill the row, category names fit on Home, favorite heart is no longer a button nested inside the card button, and venue pages show a live "Open until … / Opens at …" badge in the venue's timezone (`openStatus` in shared, with tests).
 - Customer app redesign (v2): new modern palette (warm off-white / near-black with an ember accent) replacing navy/gold in the app, full dark mode, Plus Jakarta Sans + IBM Plex Sans Arabic fonts, floating blur tab bar, immersive photo cards, new venue details layout (photo hero, stats, quick actions, segmented tabs, sticky reserve bar), step-style booking screen (day cards, guest stepper, time grid), ticket-style reservation details, grouped settings profile, dark onboarding. Web dashboards keep the shared navy/gold tokens.
 
 ### Added

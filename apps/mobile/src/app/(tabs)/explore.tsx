@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { localized } from '@venue/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getAmenities, getCategories, searchVenues, type VenueSort } from '@/api/venues';
 import { FilterSheet, type Filters } from '@/components/explore/FilterSheet';
@@ -98,7 +98,7 @@ export default function Explore() {
               onChangeText={setQuery}
               placeholder={t('home.searchPlaceholder')}
               placeholderTextColor={colors.textMuted}
-              style={[styles.input, { color: colors.text, fontFamily: fontFamilyFor(locale, '500'), textAlign: locale === 'ar' ? 'right' : 'left' }]}
+              style={[styles.input, { color: colors.text, fontFamily: fontFamilyFor(locale, '500'), textAlign: Platform.OS === 'web' && locale === 'ar' ? 'right' : 'left' }]}
               returnKeyType="search"
               accessibilityLabel={t('common.search')}
             />

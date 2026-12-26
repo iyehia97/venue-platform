@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { radius } from '@/theme';
@@ -36,7 +36,7 @@ export function Input({ label, error, icon, style, onFocus, onBlur, ...rest }: P
           onBlur={(e) => { setFocused(false); onBlur?.(e); }}
           style={[
             styles.input,
-            { color: colors.text, fontFamily: fontFamilyFor(locale, '500'), textAlign: locale === 'ar' ? 'right' : 'left' },
+            { color: colors.text, fontFamily: fontFamilyFor(locale, '500'), textAlign: Platform.OS === 'web' && locale === 'ar' ? 'right' : 'left' },
             style,
           ]}
           {...rest}

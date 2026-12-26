@@ -1,6 +1,10 @@
 import type { Locale } from '../i18n';
 
-const intlLocale = (locale: Locale) => (locale === 'ar' ? 'ar-EG' : 'en-EG');
+/**
+ * Intl locale tag. Arabic uses Western (Latin) digits so numbers read the same
+ * everywhere in the UI (prices, ratings, times), as is common in Egyptian apps.
+ */
+export const intlLocale = (locale: Locale) => (locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-EG');
 
 export function formatMoney(amount: number | null | undefined, currency: string, locale: Locale): string {
   if (amount == null) return '';
@@ -59,3 +63,4 @@ export function formatDistance(km: number | null | undefined, locale: Locale): s
   const n = new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: km < 10 ? 1 : 0 }).format(km);
   return locale === 'ar' ? `${n} كم` : `${n} km`;
 }
+export * from './hours';

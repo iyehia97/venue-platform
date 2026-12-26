@@ -145,6 +145,6 @@ const styles = StyleSheet.create({
   },
   filterBtn: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   cats: { paddingHorizontal: 20, gap: 14 },
-  cat: { alignItems: 'center', gap: 8, width: 72 },
-  catIcon: { width: 68, height: 68, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
+  cat: { alignItems: 'center', gap: 8, width: 84 },
+  catIcon: { width: 72, height: 72, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
 });

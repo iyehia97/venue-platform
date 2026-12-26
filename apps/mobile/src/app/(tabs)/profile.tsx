@@ -87,7 +87,7 @@ export default function Profile() {
               icon={k === 'reservation_updates' ? 'checkmark-done-outline' : k === 'reminders' ? 'alarm-outline' : 'pricetag-outline'}
               label={t(k === 'reservation_updates' ? 'profile.prefReservationUpdates' : k === 'reminders' ? 'profile.prefReminders' : 'profile.prefMarketing')}
               last={i === prefKeys.length - 1}
-              right={<Switch value={Boolean(prefs[k])} onValueChange={() => void togglePref(k)} trackColor={{ true: colors.accent, false: colors.fill }} />}
+              right={<Switch value={Boolean(prefs[k])} onValueChange={() => void togglePref(k)} trackColor={{ true: colors.accent, false: colors.border }} thumbColor="#FFFFFF" ios_backgroundColor={colors.border} />}
             />
           ))}
         </Group>

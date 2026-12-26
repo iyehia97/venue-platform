@@ -119,6 +119,8 @@ export const ar: Dictionary = {
     closed: 'مقفول',
     openNow: 'مفتوح دلوقتي',
     closedNow: 'مقفول دلوقتي',
+    openUntil: 'مفتوح لحد {{time}}',
+    opensAt: 'بيفتح الساعة {{time}}',
     notAcceptingReservations: 'المكان مش بياخد حجوزات حاليًا.',
     favoriteAdded: 'اتضاف للمفضلة',
     favoriteRemoved: 'اتشال من المفضلة',
