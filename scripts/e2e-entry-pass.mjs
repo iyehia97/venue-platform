@@ -3,7 +3,8 @@
 // Runs against a hosted DEVELOPMENT project seeded with dev_setup.sql. It books one table
 // for today and leaves it checked in and completed.
 // Usage: SUPABASE_URL=... SUPABASE_ANON_KEY=... WEB_URL=http://localhost:3100 APP_URL=http://localhost:3200 \
-//        [CHROME_PATH=...] [SHOTS=dir] node scripts/e2e-entry-pass.mjs
+//        [CUSTOMER_EMAIL=...] [CHROME_PATH=...] [SHOTS=dir] node scripts/e2e-entry-pass.mjs
+// The customer gets real notifications: set CUSTOMER_EMAIL when someone is using the demo customer.
 // APP_URL serves `expo export --platform web`; needs playwright and ffmpeg.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync } from 'node:fs';
@@ -27,7 +28,7 @@ async function signIn(email) {
   return { client, session };
 }
 
-const [customer, owner] = await Promise.all([signIn('customer@demo.local'), signIn('owner@demo.local')]);
+const [customer, owner] = await Promise.all([signIn(process.env.CUSTOMER_EMAIL ?? 'customer@demo.local'), signIn('owner@demo.local')]);
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
 const members = must(await owner.client.from('merchant_users').select('merchant_id').eq('user_id', owner.session.user.id));
 const branches = must(await owner.client.from('branches').select('id, name').in('merchant_id', members.map((m) => m.merchant_id)));
