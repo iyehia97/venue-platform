@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { formatDistance, localized, priceLevelLabel, type VenueSummary } from '@venue/shared';
+import { formatDistance, localized, localizedText, priceLevelLabel, type VenueSummary } from '@venue/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -36,7 +36,8 @@ function useMeta(venue: VenueSummary) {
   const category = localized(row, 'category_name', locale);
   const price = priceLevelLabel(venue.price_level);
   const distance = formatDistance(venue.distance_km, locale);
-  return { area, category, price, distance };
+  const name = localizedText(venue, 'name', locale);
+  return { area, category, price, distance, name };
 }
 
 function RatingPill({ venue, onImage }: { venue: VenueSummary; onImage?: boolean }) {
@@ -55,7 +56,7 @@ function RatingPill({ venue, onImage }: { venue: VenueSummary; onImage?: boolean
 export function VenueCard({ venue, variant: v, compact, favorite, onToggleFavorite, width }: Props) {
   const variant: VenueCardVariant = v ?? (compact ? 'compact' : 'full');
   const { colors } = useTheme();
-  const { category, area, price, distance } = useMeta(venue);
+  const { category, area, price, distance, name } = useMeta(venue);
   const open = () => { tap(); router.push(`/venue/${venue.id}`); };
   const source = venue.cover_image_url ? { uri: venue.cover_image_url } : PLACEHOLDER;
   const heart = onToggleFavorite ? (
@@ -70,7 +71,7 @@ export function VenueCard({ venue, variant: v, compact, favorite, onToggleFavori
       />
     </View>
   ) : null;
-  const a11y = `${venue.name}, ${category}${venue.rating_count ? `, ${venue.rating_avg} stars` : ''}`;
+  const a11y = `${name}, ${category}${venue.rating_count ? `, ${venue.rating_avg} stars` : ''}`;
 
   if (variant === 'hero') {
     return (
@@ -86,7 +87,7 @@ export function VenueCard({ venue, variant: v, compact, favorite, onToggleFavori
           </View>
         </View>
         <View style={styles.heroBody}>
-          <Text variant="title" numberOfLines={2} style={{ color: colors.onImage }}>{venue.name}</Text>
+          <Text variant="heading" numberOfLines={2} style={{ color: colors.onImage, fontSize: 22, lineHeight: 28 }}>{name}</Text>
           <View style={styles.metaRow}>
             <RatingPill venue={venue} onImage />
             <Text variant="caption" numberOfLines={1} style={{ color: 'rgba(255,255,255,0.88)', flexShrink: 1 }}>
@@ -116,7 +117,7 @@ export function VenueCard({ venue, variant: v, compact, favorite, onToggleFavori
       </View>
       <View style={styles.body}>
         <View style={styles.titleRow}>
-          <Text variant={isCompact ? 'subheading' : 'heading'} numberOfLines={1} style={{ flex: 1 }}>{venue.name}</Text>
+          <Text variant={isCompact ? 'subheading' : 'heading'} numberOfLines={1} style={{ flex: 1 }}>{name}</Text>
           {isCompact && venue.rating_count > 0 ? (
             <View style={styles.inlineRating}>
               <Ionicons name="star" size={12} color={colors.star} />
@@ -136,7 +137,7 @@ export function VenueCard({ venue, variant: v, compact, favorite, onToggleFavori
 
 export function VenueCardSkeleton({ variant = 'full', compact }: { variant?: VenueCardVariant; compact?: boolean }) {
   const v = compact ? 'compact' : variant;
-  if (v === 'hero') return <Skeleton width={300} height={360} radius={radius.xl} />;
+  if (v === 'hero') return <Skeleton width={300} height={290} radius={radius.xl} />;
   return (
     <View style={[{ gap: 10 }, v === 'compact' && { width: 220 }]}>
       <Skeleton height={v === 'compact' ? 150 : 210} radius={radius.lg} />
@@ -147,7 +148,7 @@ export function VenueCardSkeleton({ variant = 'full', compact }: { variant?: Ven
 }
 
 const styles = StyleSheet.create({
-  hero: { height: 360, borderRadius: radius.xl, overflow: 'hidden', justifyContent: 'flex-end' },
+  hero: { height: 290, borderRadius: radius.xl, overflow: 'hidden', justifyContent: 'flex-end' },
   heroTop: { position: 'absolute', top: 14, start: 14 },
   heroBody: { padding: 18, gap: 8 },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 5, borderRadius: radius.pill, alignSelf: 'flex-start' },

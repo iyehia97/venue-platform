@@ -1,4 +1,4 @@
-import { StyleSheet, Text as RNText, type TextProps, type TextStyle } from 'react-native';
+import { Platform, StyleSheet, Text as RNText, type TextProps, type TextStyle } from 'react-native';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { fontFamilyFor, normalizeWeight } from '@/theme/fonts';
@@ -40,7 +40,10 @@ export function Text({ variant = 'body', muted, accent, style, ...rest }: Props)
     <RNText
       {...rest}
       style={[
-        { color: muted ? colors.textMuted : accent ? colors.accent : colors.text, textAlign: 'auto', writingDirection: 'auto' },
+        // Align to the UI's start edge, not the text's own script direction, so English venue
+        // names inside the Arabic UI still line up on the right. Native RN flips 'left' in RTL;
+        // web does not, so it needs the explicit side.
+        { color: muted ? colors.textMuted : accent ? colors.accent : colors.text, textAlign: Platform.OS === 'web' && ar ? 'right' : 'left', writingDirection: 'auto' },
         resolved,
       ]}
     />

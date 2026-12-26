@@ -34,3 +34,24 @@ export function localized<T extends Record<string, unknown>>(row: T, field: stri
   const value = row[`${field}_${locale}`] ?? row[`${field}_en`];
   return typeof value === 'string' ? value : '';
 }
+
+/**
+ * Pick the Arabic version of a merchant-entered field (`name` → `name_ar`) when the
+ * UI is Arabic and it is filled in; otherwise the original value.
+ */
+export function localizedText(row: object, field: string, locale: Locale): string {
+  const r = row as Record<string, unknown>;
+  const ar = locale === 'ar' ? r[`${field}_ar`] : null;
+  if (typeof ar === 'string' && ar.trim()) return ar;
+  const value = r[field];
+  return typeof value === 'string' ? value : '';
+}
+
+/** Same as localizedText for string-array fields such as `cuisines`. */
+export function localizedList(row: object, field: string, locale: Locale): string[] {
+  const r = row as Record<string, unknown>;
+  const ar = locale === 'ar' ? r[`${field}_ar`] : null;
+  if (Array.isArray(ar) && ar.length) return ar as string[];
+  const value = r[field];
+  return Array.isArray(value) ? (value as string[]) : [];
+}

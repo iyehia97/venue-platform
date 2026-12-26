@@ -5,10 +5,11 @@ import {
 import { supabase } from '@/lib/supabase';
 
 export type ReservationWithVenue = Reservation & {
-  branches: { id: string; name: string; cover_image_url: string | null; address: string | null; phone: string | null; timezone: string } | null;
+  branches: { id: string; name: string; name_ar?: string | null; cover_image_url: string | null; address: string | null; phone: string | null; timezone: string } | null;
 };
 
-const SELECT = '*, branches(id, name, cover_image_url, address, phone, timezone)';
+// branches(*) rather than a column list so optional columns (name_ar) work on databases with or without them.
+const SELECT = '*, branches(*)';
 
 export async function createReservation(input: ReservationRequest): Promise<Reservation> {
   const { data, error } = await supabase.rpc('create_reservation', toCreateReservationArgs(input));

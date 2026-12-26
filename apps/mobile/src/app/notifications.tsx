@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type AppNotification } from '@venue/shared';
+import { intlLocale, type AppNotification } from '@venue/shared';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
@@ -52,7 +52,7 @@ export default function Notifications() {
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
               <Text style={{ fontWeight: item.read_at ? '500' : '700', flex: 1 }}>{locale === 'ar' ? item.title_ar : item.title_en}</Text>
-              <Text variant="caption" muted style={{ fontSize: 12 }}>{new Date(item.created_at).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-GB')}</Text>
+              <Text variant="caption" muted style={{ fontSize: 12 }}>{new Date(item.created_at).toLocaleDateString(intlLocale(locale))}</Text>
             </View>
             <Text variant="caption" muted>{locale === 'ar' ? item.body_ar : item.body_en}</Text>
           </View>

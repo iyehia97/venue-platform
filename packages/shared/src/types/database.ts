@@ -22,6 +22,10 @@ export interface VenueSummary {
   slug: string;
   name: string;
   brand_name: string;
+  name_ar?: string | null;
+  brand_name_ar?: string | null;
+  address_ar?: string | null;
+  cuisines_ar?: string[];
   category_slug: string;
   category_name_en: string;
   category_name_ar: string;
@@ -73,6 +77,12 @@ export interface Branch {
   has_outdoor_seating: boolean;
   is_family_friendly: boolean;
   dress_code: string | null;
+  /** Optional Arabic versions (migration 20261226000001); absent on older databases. */
+  name_ar?: string | null;
+  description_ar?: string | null;
+  address_ar?: string | null;
+  dress_code_ar?: string | null;
+  cuisines_ar?: string[];
   min_age: number | null;
   minimum_charge: number | null;
   status: PublishStatus;

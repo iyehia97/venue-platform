@@ -6,7 +6,7 @@ import { useAuth } from '@/providers/AuthProvider';
 import { SectionHeader } from './ui';
 import { VenueCard, VenueCardSkeleton, type VenueCardVariant } from './VenueCard';
 
-const HERO_WIDTH = Math.min(Dimensions.get('window').width - 56, 340);
+const HERO_WIDTH = Math.min(Dimensions.get('window').width - 110, 300);
 
 /** A home-screen rail. Renders nothing when loaded with no data (requirement: hide empty sections). */
 export function VenueSection({
