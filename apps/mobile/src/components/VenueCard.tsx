@@ -74,8 +74,9 @@ export function VenueCard({ venue, variant: v, compact, favorite, onToggleFavori
 
   if (variant === 'hero') {
     return (
+      <View style={{ width: width ?? 300 }}>
       <Pressable accessibilityRole="button" accessibilityLabel={a11y} onPress={open}
-        style={({ pressed }) => [styles.hero, { width: width ?? 300, transform: [{ scale: pressed ? 0.985 : 1 }] }]}>
+        style={({ pressed }) => [styles.hero, { transform: [{ scale: pressed ? 0.985 : 1 }] }]}>
         <Image source={source} placeholder={PLACEHOLDER} contentFit="cover" transition={250} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
         <LinearGradient colors={imageScrim} locations={[0.35, 0.55, 1]} style={StyleSheet.absoluteFill} />
         <View style={styles.heroTop}>
@@ -84,7 +85,6 @@ export function VenueCard({ venue, variant: v, compact, favorite, onToggleFavori
             <Text variant="label" style={{ color: colors.onAccent, fontSize: 10 }}>{category}</Text>
           </View>
         </View>
-        {heart}
         <View style={styles.heroBody}>
           <Text variant="title" numberOfLines={2} style={{ color: colors.onImage }}>{venue.name}</Text>
           <View style={styles.metaRow}>
@@ -95,13 +95,16 @@ export function VenueCard({ venue, variant: v, compact, favorite, onToggleFavori
           </View>
         </View>
       </Pressable>
+      {heart}
+      </View>
     );
   }
 
   const isCompact = variant === 'compact';
   return (
+    <View style={isCompact ? { width: width ?? 220 } : undefined}>
     <Pressable accessibilityRole="button" accessibilityLabel={a11y} onPress={open}
-      style={({ pressed }) => [isCompact && { width: width ?? 220 }, { transform: [{ scale: pressed ? 0.985 : 1 }] }]}>
+      style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.985 : 1 }] }]}>
       <View style={[styles.imageWrap, { height: isCompact ? 150 : 210, backgroundColor: colors.skeleton }]}>
         <Image source={source} placeholder={PLACEHOLDER} contentFit="cover" transition={250} style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
         {venue.is_featured ? (
@@ -109,7 +112,6 @@ export function VenueCard({ venue, variant: v, compact, favorite, onToggleFavori
             <Ionicons name="flash" size={11} color={colors.onAccent} />
           </View>
         ) : null}
-        {heart}
         {!isCompact ? <View style={styles.ratingPos}><RatingPill venue={venue} onImage /></View> : null}
       </View>
       <View style={styles.body}>
@@ -127,12 +129,14 @@ export function VenueCard({ venue, variant: v, compact, favorite, onToggleFavori
         </Text>
       </View>
     </Pressable>
+    {heart}
+    </View>
   );
 }
 
 export function VenueCardSkeleton({ variant = 'full', compact }: { variant?: VenueCardVariant; compact?: boolean }) {
   const v = compact ? 'compact' : variant;
-  if (v === 'hero') return <Skeleton width={300} height={380} radius={radius.xl} />;
+  if (v === 'hero') return <Skeleton width={300} height={360} radius={radius.xl} />;
   return (
     <View style={[{ gap: 10 }, v === 'compact' && { width: 220 }]}>
       <Skeleton height={v === 'compact' ? 150 : 210} radius={radius.lg} />
@@ -143,7 +147,7 @@ export function VenueCardSkeleton({ variant = 'full', compact }: { variant?: Ven
 }
 
 const styles = StyleSheet.create({
-  hero: { height: 380, borderRadius: radius.xl, overflow: 'hidden', justifyContent: 'flex-end' },
+  hero: { height: 360, borderRadius: radius.xl, overflow: 'hidden', justifyContent: 'flex-end' },
   heroTop: { position: 'absolute', top: 14, start: 14 },
   heroBody: { padding: 18, gap: 8 },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 5, borderRadius: radius.pill, alignSelf: 'flex-start' },

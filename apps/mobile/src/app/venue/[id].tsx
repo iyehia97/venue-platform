@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatMoney, formatTime, localized, priceLevelLabel, type WorkingHours } from '@venue/shared';
+import { formatMoney, formatTime, localized, openStatus, priceLevelLabel, type WorkingHours } from '@venue/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -141,6 +141,7 @@ export default function VenueDetailsScreen() {
                 <Text variant="caption" muted numberOfLines={1} style={{ flex: 1 }}>{branch.address}</Text>
               </View>
             ) : null}
+            <OpenBadge hours={hours} timezone={branch.timezone} />
           </View>
 
           <View style={[styles.stats, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -290,6 +291,23 @@ export default function VenueDetailsScreen() {
   );
 }
 
+function OpenBadge({ hours, timezone }: { hours: WorkingHours[]; timezone: string }) {
+  const { t, locale } = useI18n();
+  const { colors } = useTheme();
+  const s = openStatus(hours, timezone);
+  if (!s) return null;
+  const [fg, bg] = s.open ? [colors.success, colors.successBg] : [colors.danger, colors.dangerBg];
+  const detail = s.open
+    ? t('venue.openUntil', { time: formatTime(s.closesAt, locale) })
+    : s.opensAt ? `${t('venue.closedNow')} · ${t('venue.opensAt', { time: formatTime(s.opensAt, locale) })}` : t('venue.closedNow');
+  return (
+    <View style={[styles.openBadge, { backgroundColor: bg }]}>
+      <View style={[styles.openDot, { backgroundColor: fg }]} />
+      <Text variant="caption" style={{ color: fg, fontWeight: '700' }}>{detail}</Text>
+    </View>
+  );
+}
+
 function Stat({ top, bottom, icon }: { top: string; bottom: string; icon?: 'star' }) {
   const { colors } = useTheme();
   return (
@@ -354,6 +372,8 @@ const styles = StyleSheet.create({
   dot: { height: 6, borderRadius: 3 },
   sheet: { marginTop: -28, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: 20, paddingTop: 24, gap: 24 },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  openBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, marginTop: 2 },
+  openDot: { width: 7, height: 7, borderRadius: 4 },
   tag: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
   stats: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 14 },
   stat: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: 6 },

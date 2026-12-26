@@ -59,3 +59,4 @@ export function formatDistance(km: number | null | undefined, locale: Locale): s
   const n = new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: km < 10 ? 1 : 0 }).format(km);
   return locale === 'ar' ? `${n} كم` : `${n} km`;
 }
+export * from './hours';
