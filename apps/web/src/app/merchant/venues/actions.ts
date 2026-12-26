@@ -19,7 +19,7 @@ export async function saveBranch(f: FormData) {
     latitude: num(f, 'latitude'), longitude: num(f, 'longitude'), phone: optStr(f, 'phone'), email: optStr(f, 'email'),
     website: optStr(f, 'website'), instagram: optStr(f, 'instagram'), price_level: num(f, 'price_level'),
     avg_price_per_person: num(f, 'avg_price_per_person'),
-    cuisines: str(f, 'cuisines').split(',').map((c) => c.trim()).filter(Boolean),
+    cuisines: str(f, 'cuisines').split(/[,،]/).map((c) => c.trim()).filter(Boolean),
     has_indoor_seating: bool(f, 'has_indoor_seating'), has_outdoor_seating: bool(f, 'has_outdoor_seating'),
     is_family_friendly: bool(f, 'is_family_friendly'), dress_code: optStr(f, 'dress_code'), min_age: num(f, 'min_age'),
     minimum_charge: num(f, 'minimum_charge'),
@@ -64,7 +64,8 @@ export async function deleteImage(f: FormData) {
 export async function createVenue(f: FormData) {
   const merchantId = str(f, 'merchant_id');
   const name = str(f, 'name');
-  const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${Math.random().toString(36).slice(2, 6)}`;
+  // Arabic names have no Latin characters to build a slug from.
+  const slug = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'venue'}-${Math.random().toString(36).slice(2, 6)}`;
   await mutate('/merchant/venues', async (s) => {
     const brand = await s.from('venue_brands').insert({ merchant_id: merchantId, name, category_id: str(f, 'category_id'), status: 'published' }).select('id').single();
     if (brand.error) return brand;

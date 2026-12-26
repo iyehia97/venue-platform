@@ -1,8 +1,9 @@
-import { addDays, formatTime, RESERVATION_STATUSES, todayInTimezone, type Reservation } from '@venue/shared';
+import { addDays, RESERVATION_STATUSES, todayInTimezone, type Reservation } from '@venue/shared';
 import Link from 'next/link';
+import { Ltr } from '@/components/Ltr';
 import { StatusBadge } from '@/components/StatusBadge';
 import { getMyBranches, requireMerchant } from '@/lib/auth';
-import { errorText } from '@/lib/errors';
+import { getI18n } from '@/lib/i18n';
 import { approve } from './actions';
 
 type Row = Reservation & { branches: { name: string } | null };
@@ -11,6 +12,7 @@ type Search = { status?: string; branch?: string; from?: string; to?: string; q?
 export default async function ReservationsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
   const { supabase } = await requireMerchant();
+  const { t, day, time, errorText } = await getI18n();
   const today = todayInTimezone('Africa/Cairo');
   const view = sp.view === 'calendar' ? 'calendar' : 'list';
   const from = sp.from || (view === 'calendar' ? today : addDays(today, -7));
@@ -32,55 +34,55 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
 
   return (
     <div className="stack">
-      <h1>Reservations</h1>
+      <h1>{t('reservations.title')}</h1>
       {errorText(sp.error) ? <p className="error" role="alert">{errorText(sp.error)}</p> : null}
       <form className="row card" method="get">
         <input type="hidden" name="view" value={view} />
-        <label>Search<input name="q" defaultValue={sp.q} placeholder="Ref, name or phone" /></label>
-        <label>Status
+        <label>{t('common.search')}<input name="q" defaultValue={sp.q} placeholder={t('reservations.searchPlaceholder')} /></label>
+        <label>{t('common.status')}
           <select name="status" defaultValue={sp.status ?? ''}>
-            <option value="">All</option>
-            {RESERVATION_STATUSES.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
+            <option value="">{t('common.all')}</option>
+            {RESERVATION_STATUSES.map((s) => <option key={s} value={s}>{t(`reservationStatus.${s}`)}</option>)}
           </select>
         </label>
-        <label>Venue
+        <label>{t('common.venue')}
           <select name="branch" defaultValue={sp.branch ?? ''}>
-            <option value="">All venues</option>
+            <option value="">{t('common.allVenues')}</option>
             {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
         </label>
-        <label>From<input type="date" name="from" defaultValue={from} /></label>
-        <label>To<input type="date" name="to" defaultValue={to} /></label>
-        <button className="btn">Apply</button>
+        <label>{t('common.from')}<input type="date" name="from" defaultValue={from} /></label>
+        <label>{t('common.to')}<input type="date" name="to" defaultValue={to} /></label>
+        <button className="btn">{t('common.apply')}</button>
         <Link className="btn secondary" href={qs({ view: view === 'list' ? 'calendar' : 'list', from: undefined, to: undefined })}>
-          {view === 'list' ? 'Calendar view' : 'List view'}
+          {view === 'list' ? t('reservations.calendarView') : t('reservations.listView')}
         </Link>
       </form>
 
       {error ? <p className="error">{errorText(error.message)}</p> : view === 'calendar' ? (
         <Calendar from={from} rows={rows} prev={qs({ from: addDays(from, -7), to: undefined })} next={qs({ from: addDays(from, 7), to: undefined })} />
-      ) : rows.length === 0 ? <div className="card empty">No reservations match these filters.</div> : (
+      ) : rows.length === 0 ? <div className="card empty">{t('reservations.empty')}</div> : (
         <table>
-          <thead><tr><th>Ref</th><th>Venue</th><th>Date</th><th>Time</th><th>Guests</th><th>Guest</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>{t('common.ref')}</th><th>{t('common.venue')}</th><th>{t('common.date')}</th><th>{t('common.time')}</th><th>{t('common.guests')}</th><th>{t('common.guest')}</th><th>{t('common.status')}</th><th></th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
-                <td><Link href={`/merchant/reservations/${r.id}`}>{r.reference}</Link></td>
+                <td><Link href={`/merchant/reservations/${r.id}`}><Ltr>{r.reference}</Ltr></Link></td>
                 <td>{r.branches?.name}</td>
-                <td>{r.reservation_date}</td>
-                <td>{formatTime(r.reservation_time, 'en')}</td>
+                <td>{day(r.reservation_date)}</td>
+                <td>{time(r.reservation_time)}</td>
                 <td>{r.party_size}</td>
-                <td>{r.contact_name}<br /><span className="muted">{r.contact_phone}</span></td>
+                <td>{r.contact_name}<br /><span className="muted"><Ltr>{r.contact_phone}</Ltr></span></td>
                 <td><StatusBadge status={r.status} /></td>
                 <td>
                   {r.status === 'pending' ? (
                     <form action={approve}>
                       <input type="hidden" name="id" value={r.id} />
                       <input type="hidden" name="back" value="/merchant/reservations" />
-                      <button className="btn gold">Approve</button>
+                      <button className="btn gold">{t('common.approve')}</button>
                     </form>
                   ) : null}
-                  <Link href={`/merchant/reservations/${r.id}`}>Details</Link>
+                  <Link href={`/merchant/reservations/${r.id}`}>{t('reservations.details')}</Link>
                 </td>
               </tr>
             ))}
@@ -91,22 +93,23 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
   );
 }
 
-function Calendar({ from, rows, prev, next }: { from: string; rows: Row[]; prev: string; next: string }) {
+async function Calendar({ from, rows, prev, next }: { from: string; rows: Row[]; prev: string; next: string }) {
+  const { t, time, dayHeading } = await getI18n();
   const days = Array.from({ length: 7 }, (_, i) => addDays(from, i));
   return (
     <div className="stack">
-      <div className="row"><Link className="btn secondary" href={prev}>← Previous week</Link><Link className="btn secondary" href={next}>Next week →</Link></div>
+      <div className="row"><Link className="btn secondary" href={prev}>{t('reservations.previousWeek')}</Link><Link className="btn secondary" href={next}>{t('reservations.nextWeek')}</Link></div>
       <div className="cal">
         {days.map((d) => {
           const items = rows.filter((r) => r.reservation_date === d);
           const guests = items.filter((r) => ['approved', 'checked_in', 'completed'].includes(r.status)).reduce((s, r) => s + r.party_size, 0);
           return (
             <div className="day" key={d}>
-              <strong>{new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}</strong>
-              <div className="muted">{items.length} res · {guests} guests</div>
+              <strong>{dayHeading(d)}</strong>
+              <div className="muted">{t('reservations.daySummary', { reservations: items.length, guests })}</div>
               {items.map((r) => (
                 <Link key={r.id} className="item" href={`/merchant/reservations/${r.id}`}>
-                  {formatTime(r.reservation_time, 'en')} · {r.party_size}p · <StatusBadge status={r.status} />
+                  {time(r.reservation_time)} · {t('reservations.partyShort', { count: r.party_size })} · <StatusBadge status={r.status} />
                 </Link>
               ))}
             </div>

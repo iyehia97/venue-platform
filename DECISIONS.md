@@ -14,6 +14,8 @@
 | T8 | Database tests run on plain PostgreSQL with a small Supabase shim | Runs in CI without Docker. A real Supabase project should also run them before release. |
 | T9 | Recently viewed venues are stored on the device | No server data needed; private by default. |
 | T10 | Bilingual catalog columns (`name_en`, `name_ar`) for platform-managed data; merchant content is single-language in v1 | Keeps merchant forms simple; can add translations later. |
+| T11 | Dashboard language is a cookie, not part of the URL; strings live in `packages/shared/src/i18n/dashboard` | Dashboards are private, so localized URLs add nothing. Kept out of the shared index so the mobile app does not bundle them. |
+| T12 | Arabic dashboards use Western digits (0-9) | Matches the browser's date/number inputs and phone numbers in the same tables. |
 
 ## Business decisions waiting for approval
 

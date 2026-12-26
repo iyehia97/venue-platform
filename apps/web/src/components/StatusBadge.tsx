@@ -1,10 +1,7 @@
 import { statusTone, type ReservationStatus } from '@venue/shared';
+import { getI18n } from '@/lib/i18n';
 
-const LABEL: Record<ReservationStatus, string> = {
-  pending: 'Pending', approved: 'Approved', rejected: 'Rejected', cancelled: 'Cancelled',
-  checked_in: 'Checked in', completed: 'Completed', no_show: 'No show', expired: 'Expired',
-};
-
-export function StatusBadge({ status }: { status: ReservationStatus }) {
-  return <span className={`badge ${statusTone[status]}`}>{LABEL[status]}</span>;
+export async function StatusBadge({ status }: { status: ReservationStatus }) {
+  const { t } = await getI18n();
+  return <span className={`badge ${statusTone[status]}`}>{t(`reservationStatus.${status}`)}</span>;
 }

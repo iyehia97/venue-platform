@@ -79,3 +79,9 @@ Automated: `pnpm test:db` (database), `pnpm test` (shared unit tests).
 | Customer redirected away from admin | ✅ (e2e-web) |
 | Admin merchant approval in browser | ⏳ |
 | Hosted lifecycle: create, idempotent retry, cross-merchant block, staff approve, notification, cancel | ✅ (smoke-hosted) |
+
+## Dashboards in Arabic (scripts/e2e-web-arabic.mjs)
+- Language switch on login and inside the dashboard; stays on the same page.
+- All 10 merchant and 8 admin pages are RTL with no English labels left.
+- Login and server errors in Arabic; approve and cancel work from the Arabic page.
+- Unit test: Arabic dashboard dictionary has every English key and the same variables.

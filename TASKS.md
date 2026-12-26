@@ -16,13 +16,13 @@
 - [x] Admin dashboard: overview, merchant approval/suspension, venues (suspend/feature), users (suspend), reservations monitor, reviews/reports moderation, categories, platform settings, audit log
 - [x] Browser E2E of dashboards against the hosted project (scripts/e2e-web.mjs, 25 checks)
 - [x] Mobile app Android bundle builds (expo export)
+- [x] Arabic UI (RTL) for the merchant and admin dashboards, with a language switch; `scripts/e2e-web-arabic.mjs`
 
 ## In progress
 - [ ] Run the mobile app on a device (Expo Go) and fix UI issues
 
 ## Pending
 - [x] Photo upload to Supabase Storage from the dashboard (gallery, cover, menu items; JPEG/PNG/WebP up to 5 MB; Storage RLS checks branch management rights). Browser E2E: `scripts/e2e-upload.mjs`
-- [ ] Arabic UI for the dashboards (English only for now)
 - [x] Review reporting from the mobile app (reason picker; duplicate reports blocked; reports land in the admin moderation queue)
 - [ ] Privacy policy and support URLs/email (placeholders in Profile)
 - [ ] Push notification registration in the app
