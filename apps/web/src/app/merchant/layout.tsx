@@ -9,6 +9,7 @@ export default async function MerchantLayout({ children }: { children: React.Rea
   const links = [
     { href: '/merchant', label: 'Overview' },
     { href: '/merchant/reservations', label: 'Reservations' },
+    { href: '/merchant/check-in', label: 'Scan entry code' },
     ...(manager
       ? [
           { href: '/merchant/venues', label: 'Venues' },

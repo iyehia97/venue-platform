@@ -169,6 +169,8 @@ export const ar: Dictionary = {
     contactVenue: 'فات وقت الإلغاء أونلاين. اتصل بالمكان.',
     history: 'سجل الحالة',
     nextUp: 'خروجتك الجاية',
+    entryPass: 'كود الدخول',
+    entryPassHint: 'ورّي الكود ده للمكان يوم {{date}} وهيسجلوا وصولك.',
   },
   status: {
     pending: 'في انتظار التأكيد',
