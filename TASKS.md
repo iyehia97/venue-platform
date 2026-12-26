@@ -16,6 +16,7 @@
 - [x] Admin dashboard: overview, merchant approval/suspension, venues (suspend/feature), users (suspend), reservations monitor, reviews/reports moderation, categories, platform settings, audit log
 - [x] Browser E2E of dashboards against the hosted project (scripts/e2e-web.mjs, 25 checks)
 - [x] Mobile app Android bundle builds (expo export)
+- [x] Entry QR on approved reservations and the dashboard scan page; `scripts/e2e-entry-pass.mjs`
 
 ## In progress
 - [ ] Run the mobile app on a device (Expo Go) and fix UI issues

@@ -7,7 +7,9 @@ import { Text } from '@/components/ui';
 import { useI18n } from '@/providers/I18nProvider';
 import { radius } from '@/theme';
 
-const SIZE = 200;
+// Includes the standard 4-module quiet zone: 29 modules at ~9.5pt each.
+const SIZE = 276;
+const QUIET_ZONE = 4;
 
 /** QR code the guest shows at the venue. Renders nothing unless the reservation is approved and not over. */
 export function EntryPass({ reservation }: { reservation: Reservation }) {
@@ -18,7 +20,7 @@ export function EntryPass({ reservation }: { reservation: Reservation }) {
 function Pass({ reference, date }: { reference: string; date: string }) {
   const { t, locale } = useI18n();
   const { path, modules } = useMemo(() => {
-    const rows = encodeQR(reference, 'raw', { ecc: 'medium', border: 0 });
+    const rows = encodeQR(reference, 'raw', { ecc: 'medium', border: QUIET_ZONE });
     let d = '';
     rows.forEach((row, y) => row.forEach((dark, x) => { if (dark) d += `M${x} ${y}h1v1h-1z`; }));
     return { path: d, modules: rows.length };
@@ -42,6 +44,5 @@ function Pass({ reference, date }: { reference: string; date: string }) {
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 20 },
-  // 200pt over 21 modules is ~9.5pt per module; the standard quiet zone is 4 modules.
-  code: { backgroundColor: '#FFFFFF', padding: 38, borderRadius: radius.lg },
+  code: { backgroundColor: '#FFFFFF', borderRadius: radius.lg, overflow: 'hidden' },
 });

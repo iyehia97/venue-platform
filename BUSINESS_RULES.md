@@ -97,6 +97,7 @@ Each reservation gets a unique reference like `R-7KQ2MX9A`.
 
 - **Expired:** a pending request not answered `pending_expiry_minutes` before start (default 30) is expired by a scheduled job.
 - **Check-in:** allowed for approved reservations on the reservation's local date, until its end time.
+- **Entry code (QR)** [Approved]: the customer app shows a QR on an approved reservation until its end time; never while pending, and not after cancellation or check-in. The QR is the plain reference (e.g. `R-7KQ2MX9A`), so another system such as a POS can read it. Scanning only finds the reservation: a signed-in operator of that branch confirms with "Check in", under the check-in rule above.
 - **Completed:** set by staff after check-in.
 - **No-show:** approved reservation, at least `no_show_grace_minutes` (default 30) after start time.
 

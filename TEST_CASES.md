@@ -76,6 +76,8 @@ Automated: `pnpm test:db` (database), `pnpm test` (shared unit tests).
 | Staff sees only assigned venue; no team menu | ✅ (e2e-web) |
 | Other merchant cannot open a reservation page | ✅ (e2e-web) |
 | All merchant and admin pages render for the right roles | ✅ (e2e-web) |
+| Entry QR: hidden while pending, shown after approval, hidden after check-in | ✅ (e2e-entry-pass) |
+| Camera scan opens the reservation and staff check the guest in; other merchant and unknown codes refused | ✅ (e2e-entry-pass) |
 | Customer redirected away from admin | ✅ (e2e-web) |
 | Admin merchant approval in browser | ⏳ |
 | Hosted lifecycle: create, idempotent retry, cross-merchant block, staff approve, notification, cancel | ✅ (smoke-hosted) |

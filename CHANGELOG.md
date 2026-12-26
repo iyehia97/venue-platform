@@ -6,6 +6,7 @@
 - Customer app redesign (v2): new modern palette (warm off-white / near-black with an ember accent) replacing navy/gold in the app, full dark mode, Plus Jakarta Sans + IBM Plex Sans Arabic fonts, floating blur tab bar, immersive photo cards, new venue details layout (photo hero, stats, quick actions, segmented tabs, sticky reserve bar), step-style booking screen (day cards, guest stepper, time grid), ticket-style reservation details, grouped settings profile, dark onboarding. Web dashboards keep the shared navy/gold tokens.
 
 ### Added
+- Entry code: approved reservations show a QR in the customer app; the merchant dashboard has a "Scan entry code" page (camera, USB scanner or typing) that opens the reservation for check-in. New dependencies: `qr` (app and web), `react-native-svg` (app). No database change.
 - Web dashboards (Next.js 16): merchant area and super admin area, server actions over RLS-protected Supabase calls.
 - Browser E2E (`scripts/e2e-web.mjs`) and hosted smoke test (`scripts/smoke-hosted.mjs`).
 - Merchant dashboard photo upload to Supabase Storage (venue gallery, cover photo, menu item photos); removed images are deleted from Storage too.
