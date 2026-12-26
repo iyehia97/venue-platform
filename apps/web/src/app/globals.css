@@ -15,8 +15,10 @@ h1 { font-size: 26px; margin: 0 0 16px; } h2 { font-size: 18px; margin: 0 0 12px
 .sidebar a { color: #e6eaf2; text-decoration: none; padding: 9px 10px; border-radius: 8px; }
 .sidebar a:hover { background: var(--navy-700); }
 .sidebar .spacer { flex: 1; }
+.sidebar .btn.secondary { color: #fff; width: 100%; }
+.sidebar form { margin-top: 6px; }
 .main { padding: 28px; max-width: 1200px; width: 100%; }
-@media (max-width: 800px) { .shell { grid-template-columns: 1fr; } .sidebar { flex-direction: row; flex-wrap: wrap; } .sidebar .spacer { display: none; } .main { padding: 16px; } }
+@media (max-width: 800px) { .shell { grid-template-columns: 1fr; } .sidebar { flex-direction: row; flex-wrap: wrap; } .sidebar .spacer { display: none; } .main { padding: 16px; min-width: 0; } table { display: block; overflow-x: auto; } .cal { grid-template-columns: 1fr; } .cal .day { min-height: 0; } }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
 .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 .stack { display: flex; flex-direction: column; gap: 14px; }
@@ -42,3 +44,8 @@ label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-w
 .cal .day { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; min-height: 120px; font-size: 13px; }
 .cal .day .item { display: block; padding: 4px 6px; margin-top: 4px; border-radius: 6px; background: var(--surface); text-decoration: none; color: var(--text); }
 .auth { max-width: 380px; margin: 10vh auto; }
+/* Arabic: free text follows its own language (an English address inside an Arabic form keeps its order), letters must stay joined, and inputs for emails, links and phone numbers still read left to right. */
+[dir='rtl'] :is(input:not([type='file']), textarea) { unicode-bidi: plaintext; text-align: right; }
+[dir='rtl'] textarea[dir='ltr'], [dir='rtl'] input[dir='ltr'] { text-align: left; }
+[dir='rtl'] th { letter-spacing: 0; font-size: 13px; }
+[dir='rtl'] :is(input[type='email'], input[type='url'], input[type='tel'], input.ltr) { direction: ltr; text-align: right; }

@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getViewer } from '@/lib/auth';
 import { mutate, str } from '@/lib/actions';
-import { errorText } from '@/lib/errors';
+import { getI18n } from '@/lib/i18n';
 
 async function register(f: FormData) {
   'use server';
@@ -15,17 +15,18 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const v = await getViewer();
   if (!v.user) redirect('/login');
+  const { t, errorText } = await getI18n();
   return (
     <div className="stack" style={{ maxWidth: 560 }}>
-      <h1>Register your business</h1>
-      <p className="muted">After you apply, our team reviews your account. You can prepare your venues meanwhile; they go live once approved.</p>
+      <h1>{t('apply.title')}</h1>
+      <p className="muted">{t('apply.hint')}</p>
       {errorText(sp.error) ? <p className="error" role="alert">{errorText(sp.error)}</p> : null}
       <form action={register} className="card stack">
-        <label>Legal company name<input name="legal_name" required minLength={2} /></label>
-        <label>Display name<input name="display_name" required minLength={2} /></label>
-        <label>Contact email<input name="contact_email" type="email" required defaultValue={v.user.email ?? ''} /></label>
-        <label>Contact phone<input name="contact_phone" required /></label>
-        <button className="btn">Submit application</button>
+        <label>{t('apply.legalName')}<input name="legal_name" required minLength={2} /></label>
+        <label>{t('apply.displayName')}<input name="display_name" required minLength={2} /></label>
+        <label>{t('apply.contactEmail')}<input name="contact_email" type="email" required defaultValue={v.user.email ?? ''} /></label>
+        <label>{t('apply.contactPhone')}<input name="contact_phone" type="tel" required /></label>
+        <button className="btn">{t('apply.submit')}</button>
       </form>
     </div>
   );

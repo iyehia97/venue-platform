@@ -10,6 +10,8 @@
 
 ### Added
 - Entry code: approved reservations show a QR in the customer app; the merchant dashboard has a "Scan entry code" page (camera, USB scanner or typing) that opens the reservation for check-in. New dependencies: `qr` (app and web), `react-native-svg` (app). No database change.
+- Arabic for the merchant and super admin dashboards: full RTL layout, a language switch on the login page and in the sidebar, Arabic dates, statuses and error messages. First visit follows the browser language; the choice is saved in a cookie. English stays available.
+- `scripts/e2e-web-arabic.mjs`: visits every dashboard page in Arabic and fails if an English label is left.
 - Web dashboards (Next.js 16): merchant area and super admin area, server actions over RLS-protected Supabase calls.
 - Browser E2E (`scripts/e2e-web.mjs`) and hosted smoke test (`scripts/smoke-hosted.mjs`).
 - Merchant dashboard photo upload to Supabase Storage (venue gallery, cover photo, menu item photos); removed images are deleted from Storage too.
@@ -17,6 +19,8 @@
 - Hosted smoke test now checks Storage permissions (owner can upload; staff, other merchants and customers cannot).
 
 ### Fixed
+- Dashboards on phones: wide tables scroll inside the page instead of stretching it, and the calendar stacks by day.
+- Venues with an Arabic-only name get a readable slug (`venue-xxxx`).
 - Demo users inserted by SQL could not sign in on hosted Supabase (NULL token columns).
 - Storage buckets and policies were silently skipped on hosted Supabase (`information_schema.schemata` hides schemas the role does not own); now detected via `pg_namespace`. Existing dev projects: run `supabase/hosted/storage_setup.sql`.
 

@@ -77,6 +77,8 @@ pnpm --filter web dev           # dashboards at http://localhost:3000 (needs app
 SUPABASE_URL=... SUPABASE_ANON_KEY=... node scripts/smoke-hosted.mjs   # DB lifecycle via the public API
 # dashboards in a real browser (needs playwright-core + Chrome, and the web app running)
 SUPABASE_URL=... SUPABASE_ANON_KEY=... PLAYWRIGHT_DIR=/path/with/playwright-core/ node scripts/e2e-web.mjs
+# same variables; every dashboard page in Arabic (SHOTS=<dir> saves screenshots)
+node scripts/e2e-web-arabic.mjs
 ```
 
 ## Demo accounts (local only)

@@ -10,7 +10,7 @@ let fails = 0; const ok = (c, m) => { console.log(`${c ? 'ok  ' : 'FAIL'} - ${m}
 
 // customer creates a pending request
 const cust = createClient(URL_, KEY, { auth: { persistSession: false } });
-await cust.auth.signInWithPassword({ email: 'customer@demo.local', password: 'DemoPass123!' });
+await cust.auth.signInWithPassword({ email: process.env.CUSTOMER_EMAIL ?? 'customer@demo.local', password: 'DemoPass123!' });
 const date = new Date(Date.now() + 6 * 864e5).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
 const { data: slots } = await cust.rpc('get_available_slots', { p_branch_id: 'b4000000-0000-4000-8000-000000000001', p_date: date, p_party_size: 3 });
 const { data: r, error } = await cust.rpc('create_reservation', { p_branch_id: 'b4000000-0000-4000-8000-000000000001', p_date: date,

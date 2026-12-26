@@ -1,14 +1,16 @@
 'use server';
 import { redirect } from 'next/navigation';
+import { getI18n } from '@/lib/i18n';
 import { createClient } from '@/lib/supabase/server';
 
 export async function signIn(_prev: { error?: string } | undefined, formData: FormData) {
   const email = String(formData.get('email') ?? '').trim();
   const password = String(formData.get('password') ?? '');
-  if (!email || !password) return { error: 'Enter your email and password.' };
+  const { t } = await getI18n();
+  if (!email || !password) return { error: t('login.missing') };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: 'Email or password is incorrect.' };
+  if (error) return { error: t('login.invalid') };
   redirect('/');
 }
 
