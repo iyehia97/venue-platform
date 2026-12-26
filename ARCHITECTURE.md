@@ -46,6 +46,7 @@
 - Next.js App Router, `@supabase/ssr` for cookie sessions.
 - `/merchant/*`: overview, reservations (list + calendar), venues, menus, availability, team, reports.
 - `/admin/*`: overview, merchants (approval), venues, customers, categories, reservations, reviews, audit log, settings.
+- Arabic/English: server components call `getI18n()` (`src/lib/i18n.ts`); `<html dir>` follows the language and the CSS uses logical directions. Wrap phones, emails and codes in `<Ltr>`.
 - Every page checks role on the server; RLS enforces it again in the database.
 
 ## Scheduled jobs

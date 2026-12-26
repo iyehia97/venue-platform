@@ -169,6 +169,8 @@ export const en = {
     contactVenue: 'Too late to cancel online. Please call the venue.',
     history: 'Status history',
     nextUp: 'Your next outing',
+    entryPass: 'Your entry code',
+    entryPassHint: 'Show this code at the venue on {{date}} and they will check you in.',
   },
   status: {
     pending: 'Pending confirmation',

@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
+import { getI18n } from '@/lib/i18n';
 import './globals.css';
 
-export const metadata: Metadata = { title: 'Venue — Dashboard', description: 'Merchant and admin dashboard' };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t('meta.title'), description: t('meta.description') };
+}
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { locale, dir } = await getI18n();
   return (
-    <html lang="en">
+    <html lang={locale} dir={dir}>
       <body>{children}</body>
     </html>
   );

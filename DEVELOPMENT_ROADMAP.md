@@ -10,5 +10,6 @@
 | 6 | Notifications delivery (push), end-to-end tests, performance | Pending |
 | 7 | Deployment docs, mobile build (EAS), production readiness review | Pending |
 
-MVP = items 1–15 of the requirements. Roadmap items (payments, QR check-in,
+MVP = items 1–15 of the requirements. Roadmap items (payments,
 tables, loyalty, chat, AI, POS) start only after MVP approval.
+QR check-in was moved into the MVP by the owner (2026-12-26).

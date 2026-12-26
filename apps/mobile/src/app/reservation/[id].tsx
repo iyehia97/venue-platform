@@ -10,6 +10,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { cancelModification, cancelReservation, getReservation, requestModification, submitReview } from '@/api/reservations';
 import { getAvailableSlots } from '@/api/venues';
+import { EntryPass } from '@/components/reservation/EntryPass';
 import { Button, Card, Chip, ErrorState, Input, Screen, Skeleton, StatusBadge, Text } from '@/components/ui';
 import { useI18n } from '@/providers/I18nProvider';
 import { useTheme } from '@/providers/ThemeProvider';
@@ -95,6 +96,7 @@ export default function ReservationDetails() {
             </View>
           ) : null}
         </View>
+        <EntryPass reservation={r} />
         {r.status_reason || r.special_requests ? (
           <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 4 }}>
             {r.status_reason ? <Text variant="caption" muted>{r.status_reason}</Text> : null}
