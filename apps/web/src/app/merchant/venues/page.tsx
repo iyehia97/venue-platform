@@ -48,6 +48,7 @@ export default async function VenuesPage({ searchParams }: { searchParams: Promi
         <h2>Details</h2>
         <div className="grid">
           <label>Name<input name="name" defaultValue={b.name} required /></label>
+          <label>Name in Arabic (optional)<input name="name_ar" dir="rtl" lang="ar" defaultValue={b.name_ar ?? ''} /></label>
           <label>Visibility
             <select name="status" defaultValue={b.status} disabled={b.status === 'suspended'}>
               <option value="draft">Draft (hidden)</option><option value="published">Published</option>
@@ -62,12 +63,16 @@ export default async function VenuesPage({ searchParams }: { searchParams: Promi
           <label>Minimum charge ({b.currency_code})<input type="number" min={0} name="minimum_charge" defaultValue={b.minimum_charge ?? ''} /></label>
           <label>Minimum age<input type="number" min={0} max={25} name="min_age" defaultValue={b.min_age ?? ''} /></label>
           <label>Dress code<input name="dress_code" defaultValue={b.dress_code ?? ''} /></label>
+          <label>Dress code in Arabic (optional)<input name="dress_code_ar" dir="rtl" lang="ar" defaultValue={b.dress_code_ar ?? ''} /></label>
           <label>Cuisines (comma separated)<input name="cuisines" defaultValue={b.cuisines.join(', ')} /></label>
+          <label>Cuisines in Arabic (optional, comma separated)<input name="cuisines_ar" dir="rtl" lang="ar" defaultValue={(b.cuisines_ar ?? []).join('، ')} /></label>
           <label>Latitude<input type="number" step="any" name="latitude" defaultValue={b.latitude ?? ''} /></label>
           <label>Longitude<input type="number" step="any" name="longitude" defaultValue={b.longitude ?? ''} /></label>
         </div>
         <label>Address<input name="address" defaultValue={b.address ?? ''} /></label>
+        <label>Address in Arabic (optional)<input name="address_ar" dir="rtl" lang="ar" defaultValue={b.address_ar ?? ''} /></label>
         <label>Description<textarea name="description" rows={4} defaultValue={b.description ?? ''} /></label>
+        <label>Description in Arabic (optional)<textarea name="description_ar" dir="rtl" lang="ar" rows={4} defaultValue={b.description_ar ?? ''} /></label>
         <div className="row">
           {b.cover_image_url ? (
             // eslint-disable-next-line @next/next/no-img-element

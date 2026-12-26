@@ -14,8 +14,8 @@ Migrations: `supabase/migrations/` (apply in order). Tests: `pnpm test:db`.
 | merchants | Companies | status pending/approved/rejected/suspended |
 | merchant_users | Team membership | unique (merchant, user), role owner/manager/staff |
 | merchant_user_branches | Staff ↔ branch assignment | composite PK |
-| venue_brands | Brand under a merchant | category, cuisines, publish status |
-| branches | Bookable venue location | unique slug, timezone, currency, geo, policies flags, rating cache; merchant_id synced by trigger |
+| venue_brands | Brand under a merchant | category, cuisines, publish status, optional `name_ar` |
+| branches | Bookable venue location | unique slug, timezone, currency, geo, policies flags, rating cache; merchant_id synced by trigger; optional Arabic `name_ar`, `description_ar`, `address_ar`, `dress_code_ar`, `cuisines_ar` (apps fall back to the original value) |
 | branch_images | Gallery | sort order |
 | working_hours | Opening hours, multiple ranges/day, past-midnight support | day 0–6 |
 | reservation_policies | Per-branch rules (party size, advance, cutoffs, expiry, texts) | 1:1 branch |

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  addDays, errorMessage, formatDate, formatTime, localized, reservationRequestSchema,
+  addDays, errorMessage, formatDate, formatTime, intlLocale, localized, localizedText, reservationRequestSchema,
   todayInTimezone, type SeatingPreference,
 } from '@venue/shared';
 import { Image } from 'expo-image';
@@ -107,7 +107,7 @@ export default function BookScreen() {
       <View style={[styles.venue, { backgroundColor: colors.card, borderColor: colors.border }]}>
         {branch.cover_image_url ? <Image source={{ uri: branch.cover_image_url }} style={styles.venueImg} contentFit="cover" /> : null}
         <View style={{ flex: 1 }}>
-          <Text variant="heading" numberOfLines={1}>{branch.name}</Text>
+          <Text variant="heading" numberOfLines={1}>{localizedText(branch, 'name', locale)}</Text>
           <Text variant="caption" muted>{t('booking.partyHint', { min: policy.min_party_size, max: policy.max_party_size })}</Text>
         </View>
       </View>
@@ -189,7 +189,7 @@ export default function BookScreen() {
 
       <Card>
         <Text variant="heading">{t('booking.summary')}</Text>
-        <SummaryRow icon="storefront-outline" text={branch.name} />
+        <SummaryRow icon="storefront-outline" text={localizedText(branch, 'name', locale)} />
         <SummaryRow icon="calendar-outline" text={selectedDate ? formatDate(selectedDate, locale) : '–'} />
         <SummaryRow icon="time-outline" text={time ? formatTime(time, locale) : '–'} />
         <SummaryRow icon="people-outline" text={t('common.guests', { count: party })} />
@@ -213,7 +213,7 @@ export default function BookScreen() {
 function dateParts(iso: string, locale: 'en' | 'ar') {
   const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
   const date = new Date(Date.UTC(y, m - 1, d));
-  const loc = locale === 'ar' ? 'ar-EG' : 'en-GB';
+  const loc = intlLocale(locale);
   const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(loc, { ...o, timeZone: 'UTC' }).format(date);
   return { weekday: f({ weekday: 'short' }), day: f({ day: 'numeric' }), month: f({ month: 'short' }) };
 }
@@ -255,11 +255,11 @@ const styles = StyleSheet.create({
   venue: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
   venueImg: { width: 56, height: 56, borderRadius: radius.sm },
   row: { flexDirection: 'row', gap: 10 },
-  day: { width: 66, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, alignItems: 'center' },
+  day: { width: 70, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, alignItems: 'center' },
   stepper: { flexDirection: 'row', alignItems: 'center', padding: 10, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
   stepBtn: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  slot: { minWidth: 96, height: 48, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  slot: { flexBasis: '30%', flexGrow: 1, maxWidth: '33%', height: 48, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radius.md },
   sectionTitle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   ack: { flexDirection: 'row', gap: 12, alignItems: 'center', marginTop: 8 },

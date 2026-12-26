@@ -36,3 +36,4 @@ Defaults below are implemented and easy to change (most are per-venue settings).
 | B13 | Late-night slots | Slots cannot cross midnight in v1 |
 | B14 | Product name | Working name "Venue" until a brand name is chosen |
 | B15 | Customer app visual identity | Owner asked to drop the navy/gold direction for the app and go modern: neutral base + single ember accent (#D63E1F light / #FF6B4A dark), follows phone light/dark. Tokens live in `apps/mobile/src/theme` |
+| B16 | Arabic venue content | Owner chose (2026-12-26) optional Arabic versions of merchant content: branch name, description, address, dress code, cuisines, and brand name. Arabic UI shows the Arabic value when filled, else the original. Supersedes the merchant part of T10. Arabic UI uses Western digits everywhere. |

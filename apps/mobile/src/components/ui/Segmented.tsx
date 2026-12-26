@@ -17,7 +17,7 @@ export function Segmented<K extends string>({
         accessibilityRole="tab"
         accessibilityState={{ selected: active }}
         onPress={() => { tap(); onChange(o.key); }}
-        style={[styles.item, !scroll && styles.grow, active && [styles.active, { backgroundColor: colors.card }]]}
+        style={[styles.item, scroll ? styles.scrollItem : styles.grow, active && [styles.active, { backgroundColor: colors.card }]]}
       >
         <Text variant="caption" numberOfLines={1} style={{ fontWeight: active ? '700' : '600', color: active ? colors.text : colors.textMuted }}>
           {o.label}
@@ -38,7 +38,8 @@ export function Segmented<K extends string>({
 
 const styles = StyleSheet.create({
   track: { flexDirection: 'row', padding: 4, borderRadius: radius.pill, gap: 2 },
-  item: { paddingHorizontal: 16, minHeight: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  item: { paddingHorizontal: 6, minHeight: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   grow: { flex: 1 },
+  scrollItem: { paddingHorizontal: 16 },
   active: { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
 });

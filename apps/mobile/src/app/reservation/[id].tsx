@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  addDays, customerActions, errorMessage, formatDate, formatTime, localized, spacing, todayInTimezone,
+  addDays, customerActions, errorMessage, formatDate, formatTime, intlLocale, localized, localizedText, spacing, todayInTimezone,
 } from '@venue/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -74,7 +74,7 @@ export default function ReservationDetails() {
           <LinearGradient colors={imageScrim} locations={[0.2, 0.5, 1]} style={StyleSheet.absoluteFill} />
           <View style={{ padding: 16, gap: 8 }}>
             <StatusBadge status={r.status} />
-            <Text variant="title" style={{ color: colors.onImage }} numberOfLines={2}>{r.branches?.name}</Text>
+            <Text variant="title" style={{ color: colors.onImage }} numberOfLines={2}>{r.branches ? localizedText(r.branches, 'name', locale) : ''}</Text>
           </View>
         </Pressable>
         <View style={styles.ticketGrid}>
@@ -142,7 +142,7 @@ export default function ReservationDetails() {
             <View key={h.id} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent }} />
               <Text style={{ flex: 1, fontWeight: '600' }}>{t(`status.${h.to_status}`)}</Text>
-              <Text variant="caption" muted>{new Date(h.created_at).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-GB')}</Text>
+              <Text variant="caption" muted>{new Date(h.created_at).toLocaleString(intlLocale(locale))}</Text>
             </View>
           ))}
         </Card>

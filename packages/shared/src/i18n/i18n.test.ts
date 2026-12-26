@@ -23,3 +23,19 @@ describe('i18n', () => {
     expect(localized({ name_en: 'Cafes', name_ar: 'كافيهات' }, 'name', 'ar')).toBe('كافيهات');
   });
 });
+
+describe('localizedText / localizedList', () => {
+  const row = { name: 'Nile Ember', name_ar: 'نايل إمبر', address: 'Zamalek', address_ar: '  ', cuisines: ['Grill'], cuisines_ar: ['مشويات'] };
+  it('uses the Arabic value in Arabic', async () => {
+    const { localizedText, localizedList } = await import('./index');
+    expect(localizedText(row, 'name', 'ar')).toBe('نايل إمبر');
+    expect(localizedList(row, 'cuisines', 'ar')).toEqual(['مشويات']);
+  });
+  it('falls back to the original when Arabic is blank or the UI is English', async () => {
+    const { localizedText, localizedList } = await import('./index');
+    expect(localizedText(row, 'address', 'ar')).toBe('Zamalek');
+    expect(localizedText(row, 'name', 'en')).toBe('Nile Ember');
+    expect(localizedText({ name: 'Old DB row' }, 'name', 'ar')).toBe('Old DB row');
+    expect(localizedList({ cuisines: ['Sushi'] }, 'cuisines', 'ar')).toEqual(['Sushi']);
+  });
+});

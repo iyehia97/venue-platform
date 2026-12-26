@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
-import { formatMoney, formatTime, localized, priceLevelLabel, type WorkingHours } from '@venue/shared';
+import { formatMoney, formatTime, localized, localizedList, localizedText, openStatus, priceLevelLabel, type WorkingHours } from '@venue/shared';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -81,6 +81,11 @@ export default function VenueDetailsScreen() {
   const policyText = (field: 'reservation_policy' | 'cancellation_policy') =>
     policy ? localized(policy as unknown as Record<string, unknown>, field, locale) : '';
   const price = priceLevelLabel(branch.price_level);
+  const name = localizedText(branch, 'name', locale);
+  const address = localizedText(branch, 'address', locale);
+  const description = localizedText(branch, 'description', locale);
+  const dressCode = localizedText(branch, 'dress_code', locale);
+  const cuisines = localizedList(branch, 'cuisines', locale);
 
   const openMaps = () => {
     if (branch.latitude == null || branch.longitude == null) return;
@@ -132,15 +137,16 @@ export default function VenueDetailsScreen() {
                   <Text variant="label" style={{ color: colors.accent }}>{category}</Text>
                 </View>
               ) : null}
-              {branch.cuisines.length ? <Text variant="caption" muted numberOfLines={1} style={{ flex: 1 }}>{branch.cuisines.join(' · ')}</Text> : null}
+              {cuisines.length ? <Text variant="caption" muted numberOfLines={1} style={{ flex: 1 }}>{cuisines.join(' · ')}</Text> : null}
             </View>
-            <Text variant="display" style={{ fontSize: 30, lineHeight: 36 }}>{branch.name}</Text>
-            {branch.address ? (
+            <Text variant="display" style={{ fontSize: 30, lineHeight: 36 }}>{name}</Text>
+            {address ? (
               <View style={styles.inline}>
                 <Ionicons name="location-outline" size={15} color={colors.textMuted} />
-                <Text variant="caption" muted numberOfLines={1} style={{ flex: 1 }}>{branch.address}</Text>
+                <Text variant="caption" muted numberOfLines={1} style={{ flex: 1 }}>{address}</Text>
               </View>
             ) : null}
+            <OpenBadge hours={hours} timezone={branch.timezone} />
           </View>
 
           <View style={[styles.stats, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -178,7 +184,7 @@ export default function VenueDetailsScreen() {
 
           {tab === 'about' ? (
             <View style={{ gap: 26 }}>
-              {branch.description ? <Text style={{ lineHeight: 24 }}>{branch.description}</Text> : null}
+              {description ? <Text style={{ lineHeight: 24 }}>{description}</Text> : null}
               {amenities.length ? (
                 <Block title={t('venue.facilities')}>
                   <View style={styles.wrap}>
@@ -244,7 +250,7 @@ export default function VenueDetailsScreen() {
           {tab === 'policies' ? (
             <View style={{ gap: 12 }}>
               {policy ? <PolicyLine icon="people-outline" label={t('venue.partySize', { min: policy.min_party_size, max: policy.max_party_size })} /> : null}
-              {branch.dress_code ? <PolicyLine icon="shirt-outline" label={`${t('venue.dressCode')}: ${branch.dress_code}`} /> : null}
+              {dressCode ? <PolicyLine icon="shirt-outline" label={`${t('venue.dressCode')}: ${dressCode}`} /> : null}
               {branch.min_age ? <PolicyLine icon="id-card-outline" label={t('venue.ageRestriction', { age: branch.min_age })} /> : null}
               {branch.minimum_charge ? (
                 <PolicyLine icon="cash-outline" label={`${t('venue.minimumCharge')}: ${formatMoney(Number(branch.minimum_charge), branch.currency_code, locale)}`} />
@@ -277,7 +283,7 @@ export default function VenueDetailsScreen() {
           <View style={styles.footerRow}>
             <View style={{ flex: 1 }}>
               {policy ? <Text variant="caption" muted>{t('booking.partyHint', { min: policy.min_party_size, max: policy.max_party_size })}</Text> : null}
-              <Text style={{ fontWeight: '700' }} numberOfLines={1}>{branch.name}</Text>
+              <Text style={{ fontWeight: '700' }} numberOfLines={1}>{name}</Text>
             </View>
             <Button title={t('venue.reserveNow')} variant="accent" icon="calendar"
               onPress={() => (user ? router.push(`/book/${branch.id}`) : router.push('/auth/sign-in'))} />
@@ -286,6 +292,23 @@ export default function VenueDetailsScreen() {
           <Text muted style={{ textAlign: 'center', paddingVertical: 8 }}>{t('venue.notAcceptingReservations')}</Text>
         )}
       </SafeAreaView>
+    </View>
+  );
+}
+
+function OpenBadge({ hours, timezone }: { hours: WorkingHours[]; timezone: string }) {
+  const { t, locale } = useI18n();
+  const { colors } = useTheme();
+  const s = openStatus(hours, timezone);
+  if (!s) return null;
+  const [fg, bg] = s.open ? [colors.success, colors.successBg] : [colors.danger, colors.dangerBg];
+  const detail = s.open
+    ? t('venue.openUntil', { time: formatTime(s.closesAt, locale) })
+    : s.opensAt ? `${t('venue.closedNow')} · ${t('venue.opensAt', { time: formatTime(s.opensAt, locale) })}` : t('venue.closedNow');
+  return (
+    <View style={[styles.openBadge, { backgroundColor: bg }]}>
+      <View style={[styles.openDot, { backgroundColor: fg }]} />
+      <Text variant="caption" style={{ color: fg, fontWeight: '700' }}>{detail}</Text>
     </View>
   );
 }
@@ -354,6 +377,8 @@ const styles = StyleSheet.create({
   dot: { height: 6, borderRadius: 3 },
   sheet: { marginTop: -28, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, padding: 20, paddingTop: 24, gap: 24 },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  openBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill, marginTop: 2 },
+  openDot: { width: 7, height: 7, borderRadius: 4 },
   tag: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill },
   stats: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 14 },
   stat: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: 6 },

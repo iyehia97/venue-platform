@@ -18,7 +18,7 @@ export const en = {
     required: 'Required',
     sampleData: 'Sample',
   },
-  tabs: { home: 'Home', explore: 'Explore', reservations: 'Reservations', favorites: 'Favorites', profile: 'Profile' },
+  tabs: { home: 'Home', explore: 'Explore', reservations: 'Bookings', favorites: 'Favorites', profile: 'Profile' },
   onboarding: {
     slide1Title: 'Discover places worth going out for',
     slide1Body: 'Restaurants, cafes, lounges and nights out — curated near you.',
@@ -117,6 +117,8 @@ export const en = {
     closed: 'Closed',
     openNow: 'Open now',
     closedNow: 'Closed now',
+    openUntil: 'Open until {{time}}',
+    opensAt: 'Opens at {{time}}',
     notAcceptingReservations: 'This venue is not taking reservations right now.',
     favoriteAdded: 'Saved to favorites',
     favoriteRemoved: 'Removed from favorites',
